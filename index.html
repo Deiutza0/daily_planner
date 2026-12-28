@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2d1720" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="daily-planner" />
+  <title>daily-planner</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233a1d29'/%3E%3Cpath d='M32 10L37.5 26.5L54 32L37.5 37.5L32 54L26.5 37.5L10 32L26.5 26.5L32 10Z' fill='%23f7a8c8'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 25% 0%, #442330 0%, #2d1720 55%, #221018 100%);
+      color: #fdf2f6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Warm Dusty-Rose / Plum Card Surfaces */
+    .melodie-card {
+      background: linear-gradient(165deg, rgba(72, 38, 52, 0.94) 0%, rgba(54, 28, 39, 0.96) 100%);
+      border: 1px solid rgba(255, 198, 220, 0.12);
+      box-shadow: 0 14px 36px -12px rgba(20, 8, 13, 0.65), inset 0 1px 0 rgba(255, 220, 234, 0.08);
+    }
+
+    .melodie-inset {
+      background-color: rgba(41, 20, 29, 0.88);
+      border: 1px solid rgba(255, 198, 220, 0.09);
+    }
+
+    /* Custom Pastel Rose Range Slider */
+    input[type=range].melodie-slider {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range].melodie-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #874b63 0%, #d47fa1 48%, #f8adc9 100%);
+    }
+    input[type=range].melodie-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #fff5f9;
+      border: 2.5px solid #f59ec1;
+      margin-top: -5px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(248, 173, 201, 0.85);
+    }
+
+    /* Pink Current Time Needle */
+    .now-needle {
+      touch-action: none;
+    }
+    .now-needle.dragging {
+      filter: brightness(1.15);
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #29141d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #613446;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-pink-400/30 selection:text-pink-100">
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="w-full flex-1 min-w-0 px-4 sm:px-8 py-6 max-w-[1320px] mx-auto space-y-5">
+
+    <!-- TOP HEADER ROW -->
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Brand Logo Pill -->
+        <div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#3a1d29]/90 border border-pink-200/[0.11] shadow-sm">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#f7a8c8] via-[#f29cb8] to-[#f9c59b] flex items-center justify-center text-[#2d1720] shadow-md">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+            </svg>
+          </div>
+          <div class="leading-none pr-1">
+            <span class="font-serif font-semibold text-[14px] text-[#fdf2f6] block">daily-planner</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] text-[#c998ad] mb-0.5 flex items-center gap-2">
+            <span>Monday, 28 December</span>
+            <span id="autoSaveBadge" class="text-[10px] text-[#f5a9c7]/80">• Saved locally</span>
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="font-serif text-2xl sm:text-[28px] font-semibold text-[#fdf2f6] tracking-tight flex items-center gap-2">
+              <span id="greetingText">Good morning</span>
+              <span id="greetingEmoji" class="text-xl">☀️</span>
+            </h1>
+            <!-- Subtle Energy Status Pill -->
+            <button onclick="toggleEnergyDrawer()" class="px-2.5 py-1 rounded-full bg-[#452432] hover:bg-[#562e3f] border border-pink-200/15 text-[11px] text-[#f2d0df] flex items-center gap-1.5 transition">
+              <span>⚡</span>
+              <span id="topEnergyPillText">Energy 65% • Steady</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Natural Language Input Pill + Music Card -->
+      <div class="flex flex-wrap items-center gap-3">
+        <form id="quickAddForm" class="relative flex items-center w-full sm:w-80">
+          <input
+            id="quickAddInput"
+            type="text"
+            readonly
+            onclick="openTaskModalFromBar()"
+            placeholder="Type it like a text: dentist tue 4pm"
+            class="w-full bg-[#422230] hover:bg-[#4f2a39] cursor-pointer text-xs text-[#fdf2f6] placeholder-[#bd8da1] rounded-full pl-4 pr-16 py-2.5 border border-pink-200/[0.12] hover:border-[#f7a8c8]/50 focus:outline-none transition"
+          />
+          <button type="button" onclick="openTaskModalFromBar()" class="absolute right-1.5 px-3.5 py-1 rounded-full bg-[#5e3446] hover:bg-[#703f54] text-[#fdf2f6] text-xs font-medium transition">
+            Add
+          </button>
+        </form>
+
+        <!-- Music Mini-Player Widget -->
+        <div class="hidden sm:flex items-center gap-2.5 bg-[#422230] px-3 py-1.5 rounded-2xl border border-pink-200/[0.11]">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#b54c61] via-[#d97b74] to-[#f8c697] flex items-center justify-center text-white text-xs shadow">
+            🎄
+          </div>
+          <div class="pr-1">
+            <p class="text-[11px] font-medium text-[#fdf2f6] leading-tight truncate max-w-[145px]">Andy Williams • It's the Most...</p>
+            <div class="flex items-center gap-2 text-[10px] text-[#c998ad] mt-0.5">
+              <button onclick="toggleMusic()" id="musicPlayIcon" class="hover:text-white">⏸</button>
+              <div class="w-16 h-1 bg-[#593041] rounded-full overflow-hidden">
+                <div class="w-2/3 h-full bg-[#f7a8c8]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CARD 1: "Your day" HORIZONTAL TIMELINE -->
+    <section id="section-home" class="melodie-card rounded-[26px] p-5 sm:p-6">
+      <!-- Top Bar Inside "Your day" -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 id="timelineDayHeading" class="font-serif text-lg font-semibold text-[#fdf2f6]">Your day • Mon</h2>
+          <!-- Day Switcher Pills (Mon - Sun) -->
+          <div id="daySelectorBar" class="flex items-center bg-[#321923] rounded-full p-0.5 border border-pink-200/[0.08]">
+            <!-- Populated by JS -->
+          </div>
+          <span id="nextTaskLabel" class="text-xs text-[#c998ad]">Gym in 1 hr 30 min</span>
+        </div>
+
+        <!-- Right Toolbar Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Time Step Arrows -->
+          <div class="hidden sm:flex items-center gap-1 mr-1">
+            <button onclick="shiftTimeBy(-30)" title="Move clock -30m" class="w-7 h-7 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#edd0dd] text-xs flex items-center justify-center transition">←</button>
+            <button onclick="shiftTimeBy(30)" title="Move clock +30m" class="w-7 h-7 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#edd0dd] text-xs flex items-center justify-center transition">→</button>
+          </div>
+
+          <!-- Signature Pastel Pink "I overslept" Pill Button -->
+          <button onclick="triggerOverslept()" class="px-4 py-1.5 rounded-full bg-[#f5a9c7] hover:bg-[#f9bdd5] active:scale-95 text-[#2d131e] font-semibold text-xs shadow-md shadow-pink-400/20 transition">
+            I overslept
+          </button>
+
+          <button onclick="fitInTodos()" class="px-3.5 py-1.5 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#f5dce7] text-xs font-medium transition">
+            Fit in my to-dos
+          </button>
+
+          <button onclick="openTimerModal()" class="px-3.5 py-1.5 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#f5dce7] text-xs font-medium transition">
+            Timer
+          </button>
+
+          <!-- Small Action Icons on Far Right (Energy + Reset) -->
+          <button onclick="toggleEnergyDrawer()" title="Energy & Week view" class="w-7 h-7 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#f7a8c8] text-xs flex items-center justify-center transition">⚡</button>
+          <button onclick="resetDemoData()" title="Reset schedule to defaults" class="w-7 h-7 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#f5dce7] hover:text-white flex items-center justify-center transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 0 0 5.64 5.64L4 9m16 6l-1.64 3.36A9 9 0 0 1 3.51 15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Timeline Canvas -->
+      <div class="relative overflow-x-auto pb-1">
+        <div id="timelineWrapper" class="min-w-[880px] relative select-none">
+          <!-- Hours Axis (08 to 22) -->
+          <div id="timelineHoursAxis" class="grid text-[11px] font-medium text-[#c290a5] pb-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Inner Timeline Box (Deep Dusty Rose-Plum #2b151e) -->
+          <div id="timelineTracks" class="relative h-[220px] bg-[#2b151e] rounded-2xl border border-pink-200/[0.09] overflow-hidden">
+            <!-- Vertical Hour Divider Lines -->
+            <div id="timelineGridLines" class="absolute inset-0 grid pointer-events-none"></div>
+
+            <!-- Draggable Pink Current-Time Needle -->
+            <div
+              id="currentTimeLine"
+              onpointerdown="startDragTimeNeedle(event)"
+              title="Drag left or right to move current time and auto-reorganize tasks"
+              class="absolute top-0 bottom-0 w-[2px] bg-[#f8a1c3] z-30 now-needle cursor-ew-resize group"
+              style="left: 5%;"
+            >
+              <!-- Wide Touch/Mouse Grab Zone -->
+              <div class="absolute inset-y-0 -left-4 -right-4 cursor-ew-resize"></div>
+              <!-- Small Top Pink Dot & Time Pill -->
+              <div class="-translate-x-1/2 top-1.5 absolute flex flex-col items-center">
+                <div class="w-2.5 h-2.5 rounded-full bg-[#f8a1c3] shadow-[0_0_8px_#f8a1c3]"></div>
+                <span id="needleTimePill" class="mt-1 px-2 py-0.5 rounded-full bg-[#f8a1c3] text-[#2b151e] text-[9px] font-bold opacity-95 group-hover:scale-105 transition">
+                  08:15
+                </span>
+              </div>
+            </div>
+
+            <!-- Task Bubbles Container -->
+            <div id="timelineBlocksContainer" class="relative w-full h-full z-10">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Status Caption -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#cca0b3]">
+        <p id="timelineStatusCaption">
+          Gym session until 09:30. Then Study session at 10:00.
+        </p>
+        <div id="restoreTomorrowContainer" class="hidden">
+          <button onclick="restoreAllTasksToday()" class="text-[11px] text-[#f7a8c8] hover:underline font-medium">
+            ↻ Bring back moved tasks
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPANDABLE ENERGY & WEEKLY DOT-MATRIX PANEL -->
+    <section id="energyDrawerPanel" class="hidden melodie-card rounded-[26px] p-5 sm:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Energy Gauge -->
+        <div class="lg:col-span-5 flex items-center gap-5">
+          <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+            <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#2d1e2d" stroke-width="10"/>
+              <circle id="miniEnergyCircle" cx="50" cy="50" r="40" fill="none" stroke="#f1a7c8" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="88"/>
+            </svg>
+            <div class="absolute text-center">
+              <span id="drawerEnergyPct" class="font-serif text-xl font-bold text-[#f9eef6]">65%</span>
+              <span id="drawerEnergyState" class="block text-[9px] uppercase tracking-wider text-[#f1a7c8]">Steady</span>
+            </div>
+          </div>
+
+          <div class="flex-1 space-y-2">
+            <h3 class="font-serif text-base font-semibold text-[#f9eef6]">Energy-based reorganization</h3>
+            <p id="drawerEnergyDesc" class="text-xs text-[#b89bb4]">
+              At 65% energy, your planner keeps balanced tasks active and defers low-priority ones.
+            </p>
+            <input id="drawerEnergySlider" type="range" min="10" max="100" value="65" class="w-full melodie-slider" />
+          </div>
+        </div>
+
+        <!-- Weekly Dot Matrix + Active/Deferred Summary -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="melodie-inset rounded-2xl p-3.5">
+            <div class="flex items-center justify-between text-[11px] text-[#b89bb4] mb-2">
+              <span>Your week load (click a day)</span>
+              <span class="text-[#f1a7c8]">Deadline-aware</span>
+            </div>
+            <div id="weekDotsGrid" class="grid grid-cols-7 gap-1.5 items-end h-20"></div>
+          </div>
+
+          <div class="melodie-inset rounded-2xl p-3.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-[#b89bb4]">Shifted before deadline</span>
+              <span id="deferredBadgeCount" class="px-2 py-0.5 rounded-full bg-[#362235] text-[#f1a7c8] font-semibold">0</span>
+            </div>
+            <div id="deferredMiniList" class="text-[11px] text-[#d6bad4] space-y-1 max-h-14 overflow-y-auto my-1"></div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-pink-200/10 text-[10px]">
+              <span class="text-[#9e829c]">Backup data:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="exportBackupFile()" class="px-2 py-0.5 rounded-full bg-[#4a2635] hover:bg-[#5e3144] text-[#f5dce7] transition">Export JSON</button>
+                <label class="px-2 py-0.5 rounded-full bg-[#4a2635] hover:bg-[#5e3144] text-[#f5dce7] cursor-pointer transition">
+                  Import
+                  <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM 4 SELF-CARE WIDGET CARDS (Water, Mood, Sleep, Little tree) -->
+    <section id="section-selfcare" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+      <!-- 1. WATER CARD -->
+      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-base font-semibold text-[#fdf2f6]">Water</h3>
+          <div class="flex items-center bg-[#321923] rounded-full p-0.5 text-[11px]">
+            <button id="btnUnitGlasses" onclick="setWaterUnit('glasses')" class="px-2.5 py-0.5 rounded-full bg-[#522b3b] text-[#fdf2f6] font-medium transition">Glasses</button>
+            <button id="btnUnitLitres" onclick="setWaterUnit('litres')" class="px-2.5 py-0.5 rounded-full text-[#c290a5] hover:text-white transition">Litres</button>
+          </div>
+        </div>
+
+        <!-- Aesthetic Iced Water Illustration (No Box Background) -->
+        <div class="flex flex-col items-center my-4">
+          <div class="w-24 h-24 flex items-center justify-center relative">
+            <svg class="w-20 h-20 drop-shadow-[0_4px_12px_rgba(130,205,255,0.35)]" viewBox="0 0 80 80" fill="none">
+              <defs>
+                <linearGradient id="waterGrad" x1="40" y1="30" x2="40" y2="70" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a5e1ff"/>
+                  <stop offset="100%" stop-color="#60b5f7"/>
+                </linearGradient>
+                <linearGradient id="strawGrad" x1="46" y1="10" x2="55" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffc2dc"/>
+                  <stop offset="100%" stop-color="#f48fb8"/>
+                </linearGradient>
+              </defs>
+              <!-- Cute Pastel Straw -->
+              <path d="M56 11 L51 14 L46 32" stroke="url(#strawGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Lemon Slice on Rim -->
+              <circle cx="53" cy="24" r="7.5" fill="#ffe58f" stroke="#fff7d6" stroke-width="1.3"/>
+              <path d="M53 18.5 V29.5 M47.5 24 H58.5 M49 20 L57 28 M57 20 L49 28" stroke="#f7be45" stroke-width="0.9"/>
+              <!-- Glass Body -->
+              <path d="M24 23 L28.5 64 C29 67.5 31.5 69.5 35 69.5 L45 69.5 C48.5 69.5 51 67.5 51.5 64 L56 23 Z" fill="#2c192b" stroke="#f5d5e8" stroke-width="2.2" stroke-linejoin="round"/>
+              <clipPath id="waterClip">
+                <path d="M26.2 25 L30.3 63.2 C30.7 66 32.5 67.5 35 67.5 L45 67.5 C47.5 67.5 49.3 66 49.7 63.2 L53.8 25 Z"/>
+              </clipPath>
+              <!-- Glowing Water Level -->
+              <g clip-path="url(#waterClip)">
+                <rect id="waterFillRect" x="20" y="45" width="40" height="32" fill="url(#waterGrad)" class="transition-all duration-300"/>
+                <!-- Floating Ice Cubes -->
+                <rect x="31" y="34" width="8" height="8" rx="2.5" fill="#ffffff" fill-opacity="0.48" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.8" transform="rotate(-14 31 34)"/>
+                <rect x="41" y="42" width="7.5" height="7.5" rx="2.2" fill="#ffffff" fill-opacity="0.38" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.8" transform="rotate(16 41 42)"/>
+                <!-- Tiny Bubbles -->
+                <circle cx="35" cy="56" r="1.4" fill="#ffffff" fill-opacity="0.7"/>
+                <circle cx="44" cy="52" r="1.1" fill="#ffffff" fill-opacity="0.6"/>
+              </g>
+              <!-- Glass Rim Highlight & Sparkle -->
+              <ellipse cx="40" cy="23" rx="16" ry="2.2" fill="#ffffff" fill-opacity="0.22" stroke="#f9dfee" stroke-width="1.4"/>
+              <path d="M19 32 L20.2 35 L23 36.2 L20.2 37.4 L19 40.4 L17.8 37.4 L15 36.2 L17.8 35 Z" fill="#ffd9ec"/>
+            </svg>
+          </div>
+          <p id="waterCountText" class="text-xs font-medium text-[#f2d6e3] mt-3">4 of 8 glasses</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="changeWater(-1)" class="w-7 h-7 rounded-full bg-[#442331] hover:bg-[#572d3f] text-[#dfb4c6] text-xs transition">-</button>
+          <button onclick="changeWater(1)" class="px-4 py-1 rounded-full bg-[#442331] hover:bg-[#572d3f] text-[#f2d6e3] text-xs font-medium transition">+ glass</button>
+        </div>
+      </div>
+
+      <!-- 2. MOOD CARD -->
+      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-base font-semibold text-[#fdf2f6]">Mood</h3>
+        </div>
+
+        <!-- 5 Aesthetic Kawaii Pastel Faces -->
+        <div class="flex flex-col items-center my-4">
+          <div class="h-24 flex items-center justify-between w-full gap-1.5 px-0.5">
+            <!-- Low -->
+            <button onclick="setMood('Low')" data-mood="Low" class="mood-btn w-11 h-11 rounded-full bg-gradient-to-b from-[#ffb3cc] to-[#f287ac] text-[#3a1624] shadow-[0_4px_14px_rgba(244,151,182,0.45)] flex items-center justify-center transition hover:scale-110" title="Low">
+              <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
+                <ellipse cx="7.5" cy="15.5" rx="2.2" ry="1.2" fill="#ff6b9d" fill-opacity="0.55"/>
+                <ellipse cx="20.5" cy="15.5" rx="2.2" ry="1.2" fill="#ff6b9d" fill-opacity="0.55"/>
+                <circle cx="10" cy="12.5" r="1.4" fill="#3a1624"/>
+                <circle cx="18" cy="12.5" r="1.4" fill="#3a1624"/>
+                <path d="M10.5 19.5c1.5-1.8 5.5-1.8 7 0" stroke="#3a1624" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <!-- Meh -->
+            <button onclick="setMood('Meh')" data-mood="Meh" class="mood-btn w-11 h-11 rounded-full bg-gradient-to-b from-[#e4c2ff] to-[#c695f5] text-[#2b173d] shadow-[0_4px_14px_rgba(211,164,247,0.45)] flex items-center justify-center transition hover:scale-110" title="Meh">
+              <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
+                <ellipse cx="7.5" cy="15.5" rx="2.2" ry="1.2" fill="#f28dc4" fill-opacity="0.5"/>
+                <ellipse cx="20.5" cy="15.5" rx="2.2" ry="1.2" fill="#f28dc4" fill-opacity="0.5"/>
+                <circle cx="10" cy="12.5" r="1.4" fill="#2b173d"/>
+                <circle cx="18" cy="12.5" r="1.4" fill="#2b173d"/>
+                <path d="M10.5 18.2h7" stroke="#2b173d" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <!-- Okay -->
+            <button onclick="setMood('Okay')" data-mood="Okay" class="mood-btn w-11 h-11 rounded-full bg-gradient-to-b from-[#b3dcff] to-[#7fbbf5] text-[#152a40] shadow-[0_4px_14px_rgba(142,197,248,0.45)] flex items-center justify-center transition hover:scale-110" title="Okay">
+              <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
+                <ellipse cx="7.5" cy="15.5" rx="2.2" ry="1.2" fill="#ff8fb8" fill-opacity="0.5"/>
+                <ellipse cx="20.5" cy="15.5" rx="2.2" ry="1.2" fill="#ff8fb8" fill-opacity="0.5"/>
+                <circle cx="10" cy="12.5" r="1.4" fill="#152a40"/>
+                <circle cx="18" cy="12.5" r="1.4" fill="#152a40"/>
+                <path d="M10.5 17.5c1.8 1.3 5.2 1.3 7 0" stroke="#152a40" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <!-- Good -->
+            <button onclick="setMood('Good')" data-mood="Good" class="mood-btn w-11 h-11 rounded-full bg-gradient-to-b from-[#ffc2dc] to-[#f495be] text-[#381525] shadow-[0_4px_16px_rgba(245,168,200,0.6)] ring-2 ring-white scale-110 flex items-center justify-center transition" title="Good">
+              <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
+                <ellipse cx="7.2" cy="15.2" rx="2.3" ry="1.3" fill="#ff5e99" fill-opacity="0.55"/>
+                <ellipse cx="20.8" cy="15.2" rx="2.3" ry="1.3" fill="#ff5e99" fill-opacity="0.55"/>
+                <circle cx="10" cy="12.2" r="1.5" fill="#381525"/>
+                <circle cx="18" cy="12.2" r="1.5" fill="#381525"/>
+                <circle cx="9.5" cy="11.7" r="0.45" fill="#ffffff"/>
+                <circle cx="17.5" cy="11.7" r="0.45" fill="#ffffff"/>
+                <path d="M10 16.5c1.8 2.4 6.2 2.4 8 0" stroke="#381525" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <!-- Great -->
+            <button onclick="setMood('Great')" data-mood="Great" class="mood-btn w-11 h-11 rounded-full bg-gradient-to-b from-[#ffb8b8] to-[#f5898e] text-[#3b1517] shadow-[0_4px_14px_rgba(246,156,158,0.5)] flex items-center justify-center transition hover:scale-110" title="Great">
+              <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
+                <ellipse cx="7.2" cy="15.5" rx="2.3" ry="1.3" fill="#ff4d79" fill-opacity="0.55"/>
+                <ellipse cx="20.8" cy="15.5" rx="2.3" ry="1.3" fill="#ff4d79" fill-opacity="0.55"/>
+                <path d="M8.5 12.8c.7-1.1 2.3-1.1 3 0M16.5 12.8c.7-1.1 2.3-1.1 3 0" stroke="#3b1517" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M9.8 16.2c1.5 3.2 6.9 3.2 8.4 0Z" fill="#ff6b8b" stroke="#3b1517" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <p id="moodValueLabel" class="text-xs font-medium text-[#f2d6e3] mt-3">Good</p>
+        </div>
+
+        <div class="h-7"></div>
+      </div>
+
+      <!-- 3. SLEEP CARD -->
+      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-base font-semibold text-[#fdf2f6]">Sleep</h3>
+        </div>
+
+        <div class="flex flex-col items-center my-4">
+          <div class="w-24 h-24 flex items-center justify-center relative">
+            <svg class="w-20 h-20 drop-shadow-[0_0_14px_rgba(255,216,128,0.45)]" viewBox="0 0 80 80" fill="none">
+              <defs>
+                <linearGradient id="moonGrad" x1="20" y1="14" x2="58" y2="66" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff4b8"/>
+                  <stop offset="100%" stop-color="#f7b963"/>
+                </linearGradient>
+              </defs>
+              <!-- Crescent Moon -->
+              <path d="M48 13 C30 15 19 31 22 48 C25 64 41 72 57 66 C43 64 35 51 36 38 C37 25 43 17 48 13 Z" fill="url(#moonGrad)"/>
+              <!-- Dynamic Kawaii Moon Face Based on Sleep Hours -->
+              <g id="moonFaceContainer">
+                <ellipse cx="26.5" cy="43.5" rx="2.1" ry="1.1" fill="#ff7aa8" fill-opacity="0.65"/>
+                <path d="M25.5 39.2 Q27.5 37.2 29.5 39.2" stroke="#4a2c11" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M27.5 44.8 Q30 47.4 32.5 44.8" stroke="#4a2c11" stroke-width="1.7" stroke-linecap="round"/>
+              </g>
+              <!-- Twinkling Stars & Sparkles -->
+              <path d="M56 18 L57.8 22.8 L62.5 24.5 L57.8 26.2 L56 31 L54.2 26.2 L49.5 24.5 L54.2 22.8 Z" fill="#ffe89e"/>
+              <path d="M16 22 L17.1 24.9 L20 26 L17.1 27.1 L16 30 L14.9 27.1 L12 26 L14.9 24.9 Z" fill="#ffb8d9"/>
+              <circle cx="63" cy="36" r="1.7" fill="#ffe89e"/>
+              <circle cx="51" cy="52" r="1.4" fill="#ffd1e6"/>
+            </svg>
+          </div>
+          <p class="text-xs font-medium text-[#f2d6e3] mt-3">
+            <span id="sleepHoursLabel">9 hours.</span> <span id="sleepNoteLabel" class="text-[#c998ad]">Well rested.</span>
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="adjustSleepHours(-0.5)" class="w-7 h-7 rounded-full bg-[#442331] hover:bg-[#572d3f] text-[#dfb4c6] text-xs transition">-</button>
+          <input id="sleepHoursInput" type="number" step="0.5" min="0" max="14" value="9" onchange="setSleepHours(this.value)" aria-label="Hours slept" class="w-16 text-center bg-[#321923] border border-pink-200/15 focus:border-[#f5a9c7] focus:outline-none rounded-full py-1 text-xs font-semibold text-[#fdf2f6]" />
+          <button onclick="adjustSleepHours(0.5)" class="w-7 h-7 rounded-full bg-[#442331] hover:bg-[#572d3f] text-[#dfb4c6] text-xs transition">+</button>
+        </div>
+      </div>
+
+      <!-- 4. LITTLE TREE CARD -->
+      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-base font-semibold text-[#fdf2f6]">Little tree</h3>
+          <button onclick="toggleTodoDrawer()" class="text-[11px] text-[#c290a5] hover:text-[#f5a9c7] transition">Look closer</button>
+        </div>
+
+        <!-- Aesthetic Kawaii Potted Sprout -->
+        <div class="flex flex-col items-center my-4">
+          <div class="w-24 h-24 flex items-center justify-center">
+            <svg class="w-20 h-20 drop-shadow-[0_4px_12px_rgba(125,216,156,0.3)]" viewBox="0 0 80 80" fill="none">
+              <defs>
+                <linearGradient id="potGrad" x1="40" y1="43" x2="40" y2="69" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffc4dd"/>
+                  <stop offset="100%" stop-color="#eb8cb5"/>
+                </linearGradient>
+              </defs>
+              <!-- Lush Pastel Leaves + Tiny Sakura Blossom -->
+              <g id="treeLeavesLayer">
+                <path d="M40 45 L40 27" stroke="#85e0a3" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M40 36 C30 35 26 26 33 22 C38 19 40 29 40 36 Z" fill="#7be09e"/>
+                <path d="M40 33 C50 32 54 23 47 19 C42 16 40 26 40 33 Z" fill="#a3f0bd"/>
+                <path d="M40 27 C36 20 40 14 43 18 C45 21 42 25 40 27 Z" fill="#bdf7d0"/>
+                <!-- Little Pink Blossom on Left Leaf -->
+                <circle cx="32" cy="24" r="3.2" fill="#ffd1e6"/>
+                <circle cx="32" cy="24" r="1.2" fill="#fff3a8"/>
+              </g>
+              <!-- Kawaii Pastel Pot with Rosy Cheeks -->
+              <path d="M27 45 L53 45 L49.2 65.5 C48.7 67.8 47 69 44.8 69 L35.2 69 C33 69 31.3 67.8 30.8 65.5 Z" fill="url(#potGrad)"/>
+              <rect x="24" y="42" width="32" height="5" rx="2.5" fill="#ffe0ee"/>
+              <!-- Cheeks & Cute Face -->
+              <ellipse cx="33.5" cy="57.5" rx="2" ry="1.1" fill="#ff5c93" fill-opacity="0.55"/>
+              <ellipse cx="46.5" cy="57.5" rx="2" ry="1.1" fill="#ff5c93" fill-opacity="0.55"/>
+              <circle cx="36.2" cy="55.5" r="1.5" fill="#361825"/>
+              <circle cx="43.8" cy="55.5" r="1.5" fill="#361825"/>
+              <path d="M38.5 57.8 Q40 59.6 41.5 57.8" stroke="#361825" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- Sparkle -->
+              <path d="M56 26 L57 28.5 L59.5 29.5 L57 30.5 L56 33 L55 30.5 L52.5 29.5 L55 28.5 Z" fill="#ffe3f0"/>
+            </svg>
+          </div>
+          <p id="treeAgeLabel" class="text-xs font-medium text-[#f2d6e3] mt-3">Age 0</p>
+        </div>
+
+        <p class="text-[11px] text-[#c290a5] text-center truncate">
+          Napping. Tick something off to wake it...
+        </p>
+      </div>
+
+    </section>
+
+    <!-- COMPACT INTERACTIVE CHECKLIST DRAWER -->
+    <section id="todoChecklistPanel" class="melodie-card rounded-[26px] p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 id="checklistDayTitle" class="font-serif text-base font-semibold text-[#fdf2f6]">Monday's to-dos</h3>
+          <p class="text-[11px] text-[#c290a5]">Click a circle to complete a task, or click 🔒 to anchor an event. Tasks auto-schedule on or before their deadline.</p>
+        </div>
+        <span id="checklistProgressText" class="text-xs font-semibold text-[#f5a9c7]">0 / 8 done</span>
+      </div>
+      <div id="checklistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ADD TASK MODAL -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="melodie-card rounded-[26px] max-w-md w-full p-6 border border-white/10">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-lg font-semibold text-[#f9eef6]">New activity</h3>
+        <button onclick="closeTaskModal()" class="text-[#9e829c] hover:text-white">✕</button>
+      </div>
+      <form id="modalTaskForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-[#c7abc4] mb-1">Title</label>
+          <input id="mTitle" type="text" required placeholder="e.g. Pilates, Project presentation..." class="w-full bg-[#181018] text-sm text-white rounded-2xl px-4 py-2.5 border border-white/10 focus:border-[#f1a7c8] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-[#c7abc4] mb-1">Must be done by</label>
+            <select id="mDay" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
+              <option value="Mon" selected>Mon (Today)</option>
+              <option value="Tue">Tue (Max)</option>
+              <option value="Wed">Wed (Max)</option>
+              <option value="Thu">Thu (Max)</option>
+              <option value="Fri">Fri (Max)</option>
+              <option value="Sat">Sat (Max)</option>
+              <option value="Sun">Sun (Max)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[#c7abc4] mb-1">Start time</label>
+            <input id="mStart" type="time" value="11:30" required class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#c7abc4] mb-1">Duration</label>
+            <select id="mDuration" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60" selected>1 hour</option>
+              <option value="90">1h 30 min</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[#c7abc4] mb-1">Energy priority</label>
+            <select id="mPriority" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3.5 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
+              <option value="essential">⭐ Essential</option>
+              <option value="high" selected>🌸 High</option>
+              <option value="normal">✨ Normal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[#c7abc4] mb-1">Anchor type</label>
+            <select id="mFixed" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3.5 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
+              <option value="false" selected>Flexible (moves before deadline)</option>
+              <option value="true">🔒 Fixed anchor (exact day & time)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-full bg-[#2a1c2a] text-xs text-[#d6bad4]">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-[#e6a4c4] text-[#170f17] font-semibold text-xs">Add to planner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOCUS TIMER MODAL -->
+  <div id="timerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="melodie-card rounded-[26px] max-w-xs w-full p-6 text-center border border-white/10">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-semibold text-[#f1a7c8]">Focus Timer</span>
+        <button onclick="closeTimerModal()" class="text-[#9e829c] hover:text-white">✕</button>
+      </div>
+      <div id="timerDisplay" class="font-serif text-4xl font-bold text-[#f9eef6] my-5">25:00</div>
+      <div class="flex justify-center gap-2">
+        <button id="timerStartBtn" onclick="toggleTimer()" class="px-5 py-2 rounded-full bg-[#e6a4c4] text-[#170f17] font-semibold text-xs">Start</button>
+        <button onclick="resetTimer()" class="px-4 py-2 rounded-full bg-[#2a1c2a] text-xs text-[#d6bad4]">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TASKS & TIMESTAMPS + MULTI-DAY DEADLINES + PERSISTENT STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'daily_planner_persistent_v2';
+    const LEGACY_KEYS = ['daily_planner_multiday_v1', 'melodie_plan_state_v1'];
+    const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const DAY_FULL_NAMES = {
+      Mon: 'Monday',
+      Tue: 'Tuesday',
+      Wed: 'Wednesday',
+      Thu: 'Thursday',
+      Fri: 'Friday',
+      Sat: 'Saturday',
+      Sun: 'Sunday'
+    };
+
+    const INITIAL_TASKS = [
+      {
+        id: 'gym',
+        title: 'Gym',
+        icon: '🏃‍♀️',
+        preferredDay: 'Mon',
+        deadlineDay: 'Wed',
+        assignedDay: 'Mon',
+        startMin: 8 * 60 + 30,  // 08:30
+        duration: 60,           // 08:30 to 09:30
+        origDuration: 60,
+        priority: 'high',
+        isFixed: false,
+        completed: false,
+        color: 'blue'
+      },
+      {
+        id: 'study',
+        title: 'Study session',
+        icon: '📚',
+        preferredDay: 'Mon',
+        deadlineDay: 'Tue',
+        assignedDay: 'Mon',
+        startMin: 10 * 60,      // 10:00
+        duration: 90,           // 10:00 to 11:30
+        origDuration: 90,
+        priority: 'essential',
+        isFixed: false,
+        completed: false,
+        color: 'purple'
+      },
+      {
+        id: 'laundry',
+        title: 'Laundry',
+        icon: '🧺',
+        preferredDay: 'Mon',
+        deadlineDay: 'Thu',
+        assignedDay: 'Mon',
+        startMin: 11 * 60 + 45, // 11:45
+        duration: 30,           // 11:45 to 12:15
+        origDuration: 30,
+        priority: 'normal',
+        isFixed: false,
+        completed: false,
+        color: 'teal'
+      },
+      {
+        id: 'lunch',
+        title: 'Lunch with Maya',
+        icon: '🥗',
+        preferredDay: 'Mon',
+        deadlineDay: 'Mon',
+        assignedDay: 'Mon',
+        startMin: 13 * 60,      // 13:00
+        duration: 60,           // 13:00 to 14:00 (Fixed anchor!)
+        origDuration: 60,
+        priority: 'essential',
+        isFixed: true,
+        completed: false,
+        color: 'peach'
+      },
+      {
+        id: 'essay',
+        title: 'Essay',
+        icon: '✍️',
+        preferredDay: 'Mon',
+        deadlineDay: 'Wed',
+        assignedDay: 'Mon',
+        startMin: 14 * 60 + 30, // 14:30
+        duration: 90,           // 14:30 to 16:00
+        origDuration: 90,
+        priority: 'essential',
+        isFixed: false,
+        completed: false,
+        color: 'amber'
+      },
+      {
+        id: 'clean',
+        title: 'Clean my room',
+        icon: '🧹',
+        preferredDay: 'Mon',
+        deadlineDay: 'Fri',
+        assignedDay: 'Mon',
+        startMin: 16 * 60 + 30, // 16:30
+        duration: 45,           // 16:30 to 17:15
+        origDuration: 45,
+        priority: 'high',
+        isFixed: false,
+        completed: false,
+        color: 'rose'
+      },
+      {
+        id: 'reading',
+        title: 'Reading',
+        icon: '📖',
+        preferredDay: 'Mon',
+        deadlineDay: 'Sat',
+        assignedDay: 'Mon',
+        startMin: 18 * 60,      // 18:00
+        duration: 45,           // 18:00 to 18:45
+        origDuration: 45,
+        priority: 'normal',
+        isFixed: false,
+        completed: false,
+        color: 'pink'
+      },
+      {
+        id: 'movie',
+        title: 'Movie night',
+        icon: '🎬',
+        preferredDay: 'Mon',
+        deadlineDay: 'Mon',
+        assignedDay: 'Mon',
+        startMin: 20 * 60,      // 20:00
+        duration: 90,           // 20:00 to 21:30 (Fixed anchor!)
+        origDuration: 90,
+        priority: 'normal',
+        isFixed: true,
+        completed: false,
+        color: 'berry'
+      },
+      {
+        id: 'tue_dentist',
+        title: 'Dentist',
+        icon: '🦷',
+        preferredDay: 'Tue',
+        deadlineDay: 'Tue',
+        assignedDay: 'Tue',
+        startMin: 16 * 60,
+        duration: 60,
+        origDuration: 60,
+        priority: 'essential',
+        isFixed: true,
+        completed: false,
+        color: 'blue'
+      },
+      {
+        id: 'wed_plan',
+        title: 'Weekly review',
+        icon: '🌿',
+        preferredDay: 'Wed',
+        deadlineDay: 'Thu',
+        assignedDay: 'Wed',
+        startMin: 10 * 60 + 30,
+        duration: 60,
+        origDuration: 60,
+        priority: 'high',
+        isFixed: false,
+        completed: false,
+        color: 'purple'
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      hasSavedData: false,
+      selectedDay: 'Mon',
+      energy: 65,
+      manualBonusSlots: 0,
+      currentTimeMin: 8 * 60 + 15, // Starts at 08:15
+      oversleepClicks: 0,
+      water: 4,
+      waterUnit: 'glasses',
+      mood: 'Good',
+      sleepHours: 9,
+      musicPlaying: true,
+      tasks: JSON.parse(JSON.stringify(INITIAL_TASKS))
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const oldKey of LEGACY_KEYS) {
+            const legacy = localStorage.getItem(oldKey);
+            if (legacy) {
+              raw = legacy;
+              break;
+            }
+          }
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tasks)) {
+            return { ...DEFAULT_STATE, ...parsed, hasSavedData: true };
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        state.hasSavedData = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById('autoSaveBadge');
+        if (badge) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          badge.textContent = `• Saved ${hh}:${mm}`;
+        }
+      } catch (e) {}
+    }
+
+    // Ensure state is flushed right before closing/refreshing the tab or app
+    window.addEventListener('beforeunload', saveState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveState();
+    });
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      reorganizeSchedule();
+    }
+
+    function exportBackupFile() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'daily_planner_backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {}
+    }
+
+    function importBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.tasks)) {
+            state = { ...DEFAULT_STATE, ...imported, hasSavedData: true };
+            saveState();
+            renderAll();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // FORMATTING & ENERGY FILTERING ENGINE
+    // =========================================================================
+    const PRIORITY_WEIGHT = { essential: 4, high: 3, normal: 2 };
+
+    function fmtTime(mins) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
+      const h = Math.floor(clamped / 60);
+      const m = clamped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function getEnergyLimit(energy) {
+      const bonus = state.manualBonusSlots || 0;
+      if (energy <= 25) return { label: 'Rest', max: 3 + bonus };
+      if (energy <= 45) return { label: 'Low', max: 5 + bonus };
+      if (energy <= 75) return { label: 'Steady', max: 8 + bonus };
+      return { label: 'Full', max: 14 + bonus };
+    }
+
+    function dayIdx(day) {
+      const i = WEEK_DAYS.indexOf(day);
+      return i === -1 ? 0 : i;
+    }
+
+    function selectDay(day) {
+      if (!WEEK_DAYS.includes(day)) return;
+      state.selectedDay = day;
+      saveState();
+      renderAll();
+    }
+
+    function getPartitionedTasks() {
+      const info = getEnergyLimit(state.energy);
+      const sel = state.selectedDay || 'Mon';
+      const activeTasks = state.tasks
+        .filter(t => (t.assignedDay || 'Mon') === sel)
+        .sort((a, b) => a.startMin - b.startMin);
+
+      const shiftedTasks = state.tasks
+        .filter(t => (t.assignedDay || 'Mon') !== (t.preferredDay || 'Mon'))
+        .sort((a, b) => dayIdx(a.assignedDay) - dayIdx(b.assignedDay) || a.startMin - b.startMin);
+
+      return { activeTasks, shiftedTasks, info };
+    }
+
+    // =========================================================================
+    // TIMELINE & PROGRESSIVE "I OVERSLEPT" + DRAGGABLE TIME BAR
+    // =========================================================================
+    const TL_START = 8 * 60;  // 08:00
+    const TL_END = 23 * 60;   // 23:00
+    const TL_SPAN = TL_END - TL_START; // 15 hours (900 min)
+    const TL_HOURS = 15;      // 08 .. 22
+
+    function initTimelineAxis() {
+      const axis = document.getElementById('timelineHoursAxis');
+      const grid = document.getElementById('timelineGridLines');
+      axis.style.gridTemplateColumns = `repeat(${TL_HOURS}, minmax(0, 1fr))`;
+      grid.style.gridTemplateColumns = `repeat(${TL_HOURS}, minmax(0, 1fr))`;
+
+      let aHtml = '';
+      let gHtml = '';
+      for (let h = 8; h <= 22; h++) {
+        aHtml += `<div class="pl-1">${String(h).padStart(2, '0')}</div>`;
+        gHtml += `<div class="border-l border-white/[0.04] h-full"></div>`;
+      }
+      axis.innerHTML = aHtml;
+      grid.innerHTML = gHtml;
+    }
+
+    // Draggable Pink Time Line
+    let draggingNeedle = false;
+
+    function startDragTimeNeedle(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      draggingNeedle = true;
+      document.getElementById('currentTimeLine').classList.add('dragging');
+      window.addEventListener('pointermove', onNeedleMove);
+      window.addEventListener('pointerup', onNeedleUp);
+    }
+
+    function onNeedleMove(e) {
+      if (!draggingNeedle) return;
+      const rect = document.getElementById('timelineTracks').getBoundingClientRect();
+      const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const rawMin = TL_START + (relX / rect.width) * TL_SPAN;
+      const snapped = Math.max(8 * 60, Math.min(22 * 60 + 30, Math.round(rawMin / 5) * 5));
+      if (snapped !== state.currentTimeMin) {
+        state.currentTimeMin = snapped;
+        reorganizeSchedule();
+      }
+    }
+
+    function onNeedleUp() {
+      if (!draggingNeedle) return;
+      draggingNeedle = false;
+      document.getElementById('currentTimeLine').classList.remove('dragging');
+      window.removeEventListener('pointermove', onNeedleMove);
+      window.removeEventListener('pointerup', onNeedleUp);
+      saveState();
+    }
+
+    function shiftTimeBy(deltaMin) {
+      state.currentTimeMin = Math.max(8 * 60, Math.min(22 * 60 + 30, state.currentTimeMin + deltaMin));
+      reorganizeSchedule();
+    }
+
+    function triggerOverslept() {
+      const stages = [
+        10 * 60 + 15, // 10:15
+        12 * 60 + 40, // 12:40
+        16 * 60,      // 16:00
+        19 * 60 + 30  // 19:30
+      ];
+      const nextStage = stages.find(s => s > state.currentTimeMin + 10);
+      state.currentTimeMin = nextStage || Math.min(22 * 60 + 30, state.currentTimeMin + 90);
+      reorganizeSchedule();
+    }
+
+    function fitInTodos() {
+      reorganizeSchedule();
+    }
+
+    function reorganizeSchedule() {
+      const now = state.currentTimeMin;
+      const info = getEnergyLimit(state.energy);
+
+      // Reset durations and assign each task back to its preferred start day
+      state.tasks.forEach(t => {
+        t.duration = t.origDuration || t.duration;
+        if (!t.preferredDay) t.preferredDay = t.dueDay || 'Mon';
+        if (!t.deadlineDay) t.deadlineDay = t.dueDay || 'Sun';
+        if (dayIdx(t.preferredDay) > dayIdx(t.deadlineDay)) {
+          t.preferredDay = t.deadlineDay;
+        }
+        t.assignedDay = t.preferredDay;
+      });
+
+      const movedList = [];
+      const shiftedDaysList = [];
+
+      // Distribute tasks day-by-day (Mon -> Sun), respecting Energy capacity AND ensuring every task lands ON OR BEFORE its deadlineDay
+      for (let dIdx = 0; dIdx < WEEK_DAYS.length; dIdx++) {
+        const day = WEEK_DAYS[dIdx];
+        const dayTasks = state.tasks.filter(t => t.assignedDay === day);
+
+        dayTasks.sort((a, b) => {
+          if (a.isFixed !== b.isFixed) return a.isFixed ? -1 : 1;
+          const aMustToday = dayIdx(a.deadlineDay) <= dIdx;
+          const bMustToday = dayIdx(b.deadlineDay) <= dIdx;
+          if (aMustToday !== bMustToday) return aMustToday ? -1 : 1;
+          const pDiff = (PRIORITY_WEIGHT[b.priority] || 2) - (PRIORITY_WEIGHT[a.priority] || 2);
+          if (pDiff !== 0) return pDiff;
+          return a.startMin - b.startMin;
+        });
+
+        const mandatoryCount = dayTasks.filter(t => t.isFixed || dayIdx(t.deadlineDay) <= dIdx).length;
+        const cap = Math.max(info.max, mandatoryCount);
+
+        const keptToday = dayTasks.slice(0, cap);
+        const overflowToday = dayTasks.slice(cap);
+
+        overflowToday.forEach(task => {
+          const nextIdx = Math.min(dayIdx(task.deadlineDay), dIdx + 1);
+          task.assignedDay = WEEK_DAYS[nextIdx];
+          if (day === 'Mon') shiftedDaysList.push(`${task.title} → ${task.assignedDay}`);
+        });
+
+        const fixedEvents = keptToday.filter(t => t.isFixed).sort((a, b) => a.startMin - b.startMin);
+        const flexTasks = keptToday.filter(t => !t.isFixed && !t.completed).sort((a, b) => a.startMin - b.startMin);
+
+        const isMon = day === 'Mon';
+        const shrinkFactor = isMon ? (now >= 15 * 60 + 30 ? 0.6 : (now >= 12 * 60 + 30 ? 0.8 : 1)) : 1;
+        let cursor = isMon ? now + 15 : 9 * 60;
+
+        for (const task of flexTasks) {
+          if (shrinkFactor < 1 && task.origDuration >= 45) {
+            task.duration = Math.max(25, Math.round((task.origDuration * shrinkFactor) / 5) * 5);
+          }
+
+          let placed = false;
+          let tryStart = cursor;
+
+          while (tryStart + task.duration <= TL_END) {
+            const tryEnd = tryStart + task.duration;
+            const conflict = fixedEvents.find(f => !(tryEnd + 5 <= f.startMin || tryStart >= f.startMin + f.duration + 5));
+
+            if (!conflict) {
+              if (isMon && task.startMin !== tryStart) movedList.push(task.title);
+              task.startMin = tryStart;
+              cursor = tryEnd + 10;
+              placed = true;
+              break;
+            } else {
+              tryStart = conflict.startMin + conflict.duration + 10;
+            }
+          }
+
+          if (!placed && dIdx < dayIdx(task.deadlineDay)) {
+            task.assignedDay = WEEK_DAYS[dIdx + 1];
+            task.startMin = 9 * 60 + 30;
+            if (isMon) shiftedDaysList.push(`${task.title} → ${task.assignedDay}`);
+          } else if (!placed) {
+            task.startMin = Math.max(TL_START, TL_END - task.duration);
+          }
+        }
+      }
+
+      const sel = state.selectedDay || 'Mon';
+      const fixedOnSel = state.tasks.filter(t => t.assignedDay === sel && t.isFixed).sort((a, b) => a.startMin - b.startMin);
+      const activeFixed = sel === 'Mon' ? fixedOnSel.filter(f => f.startMin + f.duration > now) : fixedOnSel;
+      const missedFixed = sel === 'Mon' ? fixedOnSel.filter(f => f.startMin + f.duration <= now) : [];
+
+      let parts = [];
+      if (activeFixed.length > 0) {
+        parts.push(`${activeFixed[0].title} is scheduled at ${fmtTime(activeFixed[0].startMin)}.`);
+      }
+      if (sel === 'Mon' && movedList.length > 0) {
+        parts.push(`${movedList.join(', ')} reorganized today.`);
+      }
+      if (shiftedDaysList.length > 0) {
+        parts.push(`Rescheduled before deadline: ${shiftedDaysList.join(', ')}.`);
+      }
+      if (missedFixed.length > 0) {
+        parts.push(`You missed ${missedFixed.map(m => m.title).join(', ')}.`);
+      }
+      if (parts.length === 0) {
+        parts.push(`Viewing ${DAY_FULL_NAMES[sel]} — all tasks fit within your energy and deadlines.`);
+      }
+
+      document.getElementById('timelineStatusCaption').textContent = parts.join(' ');
+      saveState();
+      renderAll();
+    }
+
+    function restoreAllTasksToday() {
+      state.selectedDay = 'Mon';
+      state.currentTimeMin = 8 * 60 + 15;
+      INITIAL_TASKS.forEach(init => {
+        const t = state.tasks.find(x => x.id === init.id);
+        if (t) {
+          t.startMin = init.startMin;
+          t.duration = init.origDuration;
+          t.preferredDay = init.preferredDay;
+          t.deadlineDay = init.deadlineDay;
+          t.assignedDay = init.preferredDay;
+        }
+      });
+      document.getElementById('timelineStatusCaption').textContent = 'Gym session until 09:30. Then Study session at 10:00.';
+      saveState();
+      renderAll();
+    }
+
+    function renderDaySelector() {
+      const bar = document.getElementById('daySelectorBar');
+      if (!bar) return;
+      const sel = state.selectedDay || 'Mon';
+      document.getElementById('timelineDayHeading').textContent = `Your day • ${DAY_FULL_NAMES[sel]}`;
+      bar.innerHTML = WEEK_DAYS.map(d => {
+        const isSel = d === sel;
+        const count = state.tasks.filter(t => (t.assignedDay || 'Mon') === d).length;
+        return `
+          <button
+            type="button"
+            onclick="selectDay('${d}')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-medium transition flex items-center gap-1 ${isSel ? 'bg-[#f5a9c7] text-[#2d131e] font-semibold shadow-sm' : 'text-[#c998ad] hover:text-white'}"
+          >
+            <span>${d}</span>
+            <span class="text-[9px] opacity-75">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTimeline() {
+      renderDaySelector();
+      const { activeTasks, shiftedTasks } = getPartitionedTasks();
+      const sel = state.selectedDay || 'Mon';
+      const now = state.currentTimeMin;
+
+      // Update Greeting Based on Current Timeline Hour
+      const greetingText = document.getElementById('greetingText');
+      const greetingEmoji = document.getElementById('greetingEmoji');
+      if (now < 12 * 60) {
+        greetingText.textContent = 'Good morning';
+        greetingEmoji.textContent = '☀️';
+      } else if (now < 18 * 60) {
+        greetingText.textContent = 'Good afternoon';
+        greetingEmoji.textContent = '🌤️';
+      } else {
+        greetingText.textContent = 'Good evening';
+        greetingEmoji.textContent = '🌙';
+      }
+
+      // Position Pink Needle (only show live needle on Monday / Today)
+      const needleEl = document.getElementById('currentTimeLine');
+      if (sel === 'Mon') {
+        needleEl.classList.remove('hidden');
+        const pct = Math.max(0, Math.min(100, ((now - TL_START) / TL_SPAN) * 100));
+        needleEl.style.left = `${pct}%`;
+        document.getElementById('needleTimePill').textContent = fmtTime(now);
+      } else {
+        needleEl.classList.add('hidden');
+      }
+
+      // Update Top Countdown Text
+      const nextLabel = document.getElementById('nextTaskLabel');
+      if (sel === 'Mon') {
+        const next = activeTasks.find(t => !t.completed && t.startMin >= now);
+        if (next) {
+          const diff = next.startMin - now;
+          const h = Math.floor(diff / 60);
+          const m = diff % 60;
+          nextLabel.textContent = h > 0 ? `${next.title} in ${h} hr ${m} min` : `${next.title} in ${m} min`;
+        } else {
+          nextLabel.textContent = 'All caught up for Monday';
+        }
+      } else {
+        nextLabel.textContent = `${activeTasks.length} ${activeTasks.length === 1 ? 'activity' : 'activities'} planned`;
+      }
+
+      // Glowing Pastel Bubble Color Palette for "Your day"
+      const palette = {
+        blue:   { pill: 'bg-gradient-to-r from-[#8dc2ff] to-[#a6d4ff] text-[#172b47]', ring: 'border-[#d4eaff]/80', glow: 'shadow-[0_4px_18px_rgba(141,194,255,0.48)]' },
+        purple: { pill: 'bg-gradient-to-r from-[#c3a3ff] to-[#d5bdff] text-[#281845]', ring: 'border-[#ece0ff]/80', glow: 'shadow-[0_4px_18px_rgba(195,163,255,0.48)]' },
+        teal:   { pill: 'bg-gradient-to-r from-[#8ce2e6] to-[#abf0f2] text-[#13383b]', ring: 'border-[#d9fbfc]/80', glow: 'shadow-[0_4px_18px_rgba(140,226,230,0.48)]' },
+        peach:  { pill: 'bg-gradient-to-r from-[#ffbe94] to-[#ffd2b3] text-[#422310]', ring: 'border-[#ffeadb]/80', glow: 'shadow-[0_4px_18px_rgba(255,190,148,0.48)]' },
+        amber:  { pill: 'bg-gradient-to-r from-[#ffd48a] to-[#ffe2ab] text-[#402b0d]', ring: 'border-[#fff2d6]/80', glow: 'shadow-[0_4px_18px_rgba(255,212,138,0.48)]' },
+        rose:   { pill: 'bg-gradient-to-r from-[#ffa3cb] to-[#ffbddb] text-[#421429]', ring: 'border-[#ffe3f0]/80', glow: 'shadow-[0_4px_18px_rgba(255,163,203,0.52)]' },
+        pink:   { pill: 'bg-gradient-to-r from-[#ff9ec7] to-[#ffb8d7] text-[#421226]', ring: 'border-[#ffe0ee]/80', glow: 'shadow-[0_4px_18px_rgba(255,158,199,0.52)]' },
+        berry:  { pill: 'bg-gradient-to-r from-[#f596c2] to-[#ffafd4] text-[#3d1125]', ring: 'border-[#ffdbed]/80', glow: 'shadow-[0_4px_18px_rgba(245,150,194,0.52)]' }
+      };
+
+      const container = document.getElementById('timelineBlocksContainer');
+      const laneEnd = [0, 0, 0];
+      let cascadeIdx = 0;
+
+      container.innerHTML = activeTasks.map(task => {
+        const startC = Math.max(TL_START, task.startMin);
+        const endC = Math.min(TL_END, task.startMin + task.duration);
+        const leftPct = ((startC - TL_START) / TL_SPAN) * 100;
+        const widthPct = Math.max(5.5, ((endC - startC) / TL_SPAN) * 100);
+
+        let row = -1;
+        for (let offset = 0; offset < laneEnd.length; offset++) {
+          const candidate = (cascadeIdx + offset) % laneEnd.length;
+          if (laneEnd[candidate] <= startC) {
+            row = candidate;
+            break;
+          }
+        }
+        if (row === -1) {
+          row = laneEnd.indexOf(Math.min(...laneEnd));
+        }
+        laneEnd[row] = endC;
+        cascadeIdx = (row + 1) % laneEnd.length;
+        const topPx = row * 66 + 14;
+
+        const p = palette[task.color] || palette.purple;
+        const isPast = sel === 'Mon' && endC <= now && !task.completed;
+        const deadlineBadge = task.deadlineDay && task.deadlineDay !== sel ? ` • due ${task.deadlineDay}` : (task.deadlineDay === sel && !task.isFixed ? ' • due today!' : '');
+
+        return `
+          <div
+            onpointerdown="startDragBubble(event, '${task.id}')"
+            style="left: ${leftPct}%; width: ${widthPct}%; top: ${topPx}px;"
+            class="absolute flex flex-col items-start cursor-grab active:cursor-grabbing group transition-opacity ${isPast ? 'opacity-40' : ''} ${task.completed ? 'opacity-50' : ''}"
+          >
+            <!-- Glowing Pastel Rounded Icon Pill -->
+            <div class="w-full h-9 rounded-2xl ${p.pill} border ${p.ring} ${p.glow} flex items-center justify-center relative group-hover:brightness-105 group-hover:scale-[1.015] transition">
+              <span class="text-sm drop-shadow-sm">${task.icon || '✨'}</span>
+              <button
+                type="button"
+                onpointerdown="event.stopPropagation()"
+                onclick="toggleLock('${task.id}')"
+                title="${task.isFixed ? 'Fixed anchor (click to unlock)' : 'Flexible (click to lock)'}"
+                class="absolute right-1.5 text-[10px] opacity-75 hover:opacity-100 transition"
+              >
+                ${task.isFixed ? '🔒' : ''}
+              </button>
+            </div>
+
+            <!-- Title & Time Below Pill -->
+            <div class="mt-1 px-0.5 max-w-full">
+              <p class="text-[11px] font-semibold text-[#f6edf4] leading-tight truncate ${task.completed ? 'line-through' : ''}">
+                ${task.title}
+              </p>
+              <p class="text-[10px] text-[#b895af] leading-tight whitespace-nowrap">
+                ${fmtTime(task.startMin)}–${fmtTime(task.startMin + task.duration)}${deadlineBadge}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const restoreBox = document.getElementById('restoreTomorrowContainer');
+      if (shiftedTasks.length > 0) {
+        restoreBox.classList.remove('hidden');
+      } else {
+        restoreBox.classList.add('hidden');
+      }
+    }
+
+    // Drag individual task bubbles horizontally along the timeline
+    let bubbleDrag = null;
+    function startDragBubble(e, id) {
+      if (e.button !== undefined && e.button !== 0) return;
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      const rect = document.getElementById('timelineTracks').getBoundingClientRect();
+      bubbleDrag = { id, startX: e.clientX, origStart: t.startMin, width: rect.width, moved: false };
+      window.addEventListener('pointermove', onBubbleMove);
+      window.addEventListener('pointerup', onBubbleUp);
+    }
+
+    function onBubbleMove(e) {
+      if (!bubbleDrag) return;
+      const dx = e.clientX - bubbleDrag.startX;
+      if (Math.abs(dx) > 4) bubbleDrag.moved = true;
+      const deltaMin = Math.round(((dx / bubbleDrag.width) * TL_SPAN) / 10) * 10;
+      const t = state.tasks.find(x => x.id === bubbleDrag.id);
+      if (t) {
+        t.startMin = Math.max(TL_START, Math.min(TL_END - t.duration, bubbleDrag.origStart + deltaMin));
+        renderTimeline();
+        renderChecklist();
+      }
+    }
+
+    function onBubbleUp() {
+      if (bubbleDrag && !bubbleDrag.moved) {
+        toggleComplete(bubbleDrag.id);
+      } else if (bubbleDrag && bubbleDrag.moved) {
+        saveState();
+      }
+      bubbleDrag = null;
+      window.removeEventListener('pointermove', onBubbleMove);
+      window.removeEventListener('pointerup', onBubbleUp);
+    }
+
+    // =========================================================================
+    // ENERGY ENGINE & WEEKLY DOT MATRIX
+    // =========================================================================
+    function setEnergy(val) {
+      state.energy = Number(val);
+      state.manualBonusSlots = 0;
+      reorganizeSchedule();
+    }
+
+    document.getElementById('drawerEnergySlider').addEventListener('input', e => setEnergy(e.target.value));
+
+    function toggleEnergyDrawer() {
+      const panel = document.getElementById('energyDrawerPanel');
+      panel.classList.toggle('hidden');
+    }
+
+    function renderEnergyUI() {
+      const info = getEnergyLimit(state.energy);
+      document.getElementById('drawerEnergySlider').value = state.energy;
+      document.getElementById('drawerEnergyPct').textContent = `${state.energy}%`;
+      document.getElementById('drawerEnergyState').textContent = info.label;
+      document.getElementById('topEnergyPillText').textContent = `Energy ${state.energy}% • ${info.label}`;
+
+      const circ = 251.2;
+      document.getElementById('miniEnergyCircle').style.strokeDashoffset = circ - (state.energy / 100) * circ;
+
+      const { shiftedTasks } = getPartitionedTasks();
+      const sel = state.selectedDay || 'Mon';
+
+      document.getElementById('weekDotsGrid').innerHTML = WEEK_DAYS.map(day => {
+        const dayItems = state.tasks.filter(t => (t.assignedDay || 'Mon') === day);
+        const n = Math.min(8, Math.max(1, dayItems.length));
+        const isSelected = day === sel;
+        let dots = '';
+        for (let i = 0; i < n; i++) {
+          const item = dayItems[i];
+          const isShifted = item && item.assignedDay !== item.preferredDay;
+          const c = isSelected ? 'bg-[#f5a9c7]' : (isShifted ? 'bg-[#c59cf8]' : 'bg-[#613446]');
+          dots += `<div class="w-3.5 h-1 rounded-full ${c}"></div>`;
+        }
+        return `
+          <button type="button" onclick="selectDay('${day}')" class="flex flex-col items-center justify-end h-full group cursor-pointer focus:outline-none">
+            <div class="flex flex-col-reverse gap-1 mb-1 group-hover:scale-110 transition">${dots}</div>
+            <span class="text-[10px] ${isSelected ? 'text-[#f5a9c7] font-bold underline' : 'text-[#b895af] group-hover:text-white'}">${day}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('deferredBadgeCount').textContent = shiftedTasks.length;
+      document.getElementById('deferredMiniList').innerHTML = shiftedTasks.length === 0
+        ? `<p class="text-[#8d728b] italic">Every task fits on its original day.</p>`
+        : shiftedTasks.map(t => `<div class="flex justify-between"><span>${t.icon} ${t.title}</span><span class="text-[10px] text-[#f1a7c8]">${t.assignedDay} (max ${t.deadlineDay})</span></div>`).join('');
+    }
+
+    // =========================================================================
+    // CHECKLIST & 4 SELF-CARE WIDGET CARDS
+    // =========================================================================
+    function renderChecklist() {
+      const { activeTasks } = getPartitionedTasks();
+      const sel = state.selectedDay || 'Mon';
+      const doneCount = activeTasks.filter(t => t.completed).length;
+
+      document.getElementById('checklistDayTitle').textContent = `${DAY_FULL_NAMES[sel]}'s to-dos`;
+      document.getElementById('checklistProgressText').textContent = `${doneCount} / ${activeTasks.length} done`;
+
+      if (activeTasks.length === 0) {
+        document.getElementById('checklistGrid').innerHTML = `
+          <div class="col-span-full melodie-inset rounded-2xl p-4 text-center text-xs text-[#c290a5]">
+            No activities scheduled for ${DAY_FULL_NAMES[sel]} yet. Click the top bar to add one!
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('checklistGrid').innerHTML = activeTasks.map(t => {
+        const shiftedNote = t.assignedDay !== t.preferredDay ? ` • moved from ${t.preferredDay}` : '';
+        return `
+          <div class="melodie-inset rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button onclick="toggleComplete('${t.id}')" class="w-4 h-4 rounded-full border ${t.completed ? 'bg-[#f1a7c8] border-[#f1a7c8] text-[#170f17]' : 'border-white/30 hover:border-[#f1a7c8]'} flex items-center justify-center text-[10px] shrink-0 transition">
+                ${t.completed ? '✓' : ''}
+              </button>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-[#f9eef6] truncate ${t.completed ? 'line-through text-[#8d728b]' : ''}">${t.icon} ${t.title}</p>
+                <p class="text-[10px] text-[#9e829c]">${fmtTime(t.startMin)} - ${fmtTime(t.startMin + t.duration)} • max ${t.deadlineDay}${shiftedNote}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="toggleLock('${t.id}')" title="Lock/Unlock anchor" class="text-xs opacity-70 hover:opacity-100">
+                ${t.isFixed ? '🔒' : '🔓'}
+              </button>
+              <button onclick="deleteTask('${t.id}')" title="Delete activity" class="text-[11px] text-[#9e829c] hover:text-[#ff8fb8] transition px-1">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleComplete(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        t.completed = !t.completed;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function toggleLock(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        t.isFixed = !t.isFixed;
+        reorganizeSchedule();
+      }
+    }
+
+    function setWaterUnit(unit) {
+      state.waterUnit = unit;
+      saveState();
+      renderWidgets();
+    }
+
+    function changeWater(delta) {
+      state.water = Math.max(0, Math.min(12, state.water + delta));
+      saveState();
+      renderWidgets();
+    }
+
+    function setMood(mood) {
+      state.mood = mood;
+      saveState();
+      renderWidgets();
+    }
+
+    function setSleepHours(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.sleepHours = Math.max(0, Math.min(14, Math.round(num * 2) / 2));
+      saveState();
+      renderWidgets();
+    }
+
+    function adjustSleepHours(delta) {
+      const next = (Number(state.sleepHours) || 0) + delta;
+      setSleepHours(next);
+    }
+
+    function renderWidgets() {
+      // Water
+      const btnG = document.getElementById('btnUnitGlasses');
+      const btnL = document.getElementById('btnUnitLitres');
+      if (state.waterUnit === 'glasses') {
+        btnG.className = 'px-2.5 py-0.5 rounded-full bg-[#522b3b] text-[#fdf2f6] font-medium transition';
+        btnL.className = 'px-2.5 py-0.5 rounded-full text-[#c290a5] hover:text-white transition';
+        document.getElementById('waterCountText').textContent = `${state.water} of 8 glasses`;
+      } else {
+        btnL.className = 'px-2.5 py-0.5 rounded-full bg-[#522b3b] text-[#fdf2f6] font-medium transition';
+        btnG.className = 'px-2.5 py-0.5 rounded-full text-[#c290a5] hover:text-white transition';
+        document.getElementById('waterCountText').textContent = `${(state.water * 0.25).toFixed(2)} of 2.00 L`;
+      }
+      const waterPct = Math.min(1, state.water / 8);
+      const fillY = 67 - waterPct * 40;
+      document.getElementById('waterFillRect').setAttribute('y', fillY);
+
+      // Mood
+      document.getElementById('moodValueLabel').textContent = state.mood;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        if (btn.dataset.mood === state.mood) {
+          btn.classList.add('ring-2', 'ring-white', 'scale-110');
+          btn.classList.remove('opacity-70');
+        } else {
+          btn.classList.remove('ring-2', 'ring-white', 'scale-110');
+          btn.classList.add('opacity-70');
+        }
+      });
+
+      // Sleep
+      const hrs = Number(state.sleepHours) || 0;
+      const hrsFormatted = Number.isInteger(hrs) ? `${hrs}` : hrs.toFixed(1);
+      const sleepInput = document.getElementById('sleepHoursInput');
+      if (sleepInput && document.activeElement !== sleepInput) {
+        sleepInput.value = hrsFormatted;
+      }
+      document.getElementById('sleepHoursLabel').textContent = `${hrsFormatted} ${hrs === 1 ? 'hour' : 'hours'}.`;
+
+      let sleepNote = 'Well rested.';
+      let moonFaceSvg = `
+        <ellipse cx="26.5" cy="43.5" rx="2.1" ry="1.1" fill="#ff7aa8" fill-opacity="0.65"/>
+        <path d="M25.5 39.2 Q27.5 37.2 29.5 39.2" stroke="#4a2c11" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M27.5 44.8 Q30 47.4 32.5 44.8" stroke="#4a2c11" stroke-width="1.7" stroke-linecap="round"/>
+      `;
+      if (hrs < 6) {
+        sleepNote = 'Exhausted.';
+        moonFaceSvg = `
+          <path d="M25 38.5 L29.5 40.5 M25 41.2 L29.5 39.5" stroke="#4a2c11" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M27 46.8 Q29.5 44.2 32 46.8" stroke="#4a2c11" stroke-width="1.6" stroke-linecap="round"/>
+          <text x="31" y="34" fill="#ffe89e" font-size="6.5" font-weight="bold">zZ</text>
+        `;
+      } else if (hrs < 7.5) {
+        sleepNote = 'A bit sleepy.';
+        moonFaceSvg = `
+          <ellipse cx="26.5" cy="43.5" rx="1.9" ry="1" fill="#ff8fb8" fill-opacity="0.5"/>
+          <path d="M25.5 39.5 L29.5 39.5" stroke="#4a2c11" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="29.5" cy="45.2" r="1.4" fill="#4a2c11"/>
+          <text x="31.5" y="34.5" fill="#ffe89e" font-size="6" font-weight="bold">z</text>
+        `;
+      } else if (hrs > 9.5) {
+        sleepNote = 'Extra cozy!';
+        moonFaceSvg = `
+          <ellipse cx="26.5" cy="43.5" rx="2.2" ry="1.1" fill="#ff6b9d" fill-opacity="0.7"/>
+          <path d="M25.2 39 Q27.5 36.8 29.8 39" stroke="#4a2c11" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M27.2 44.5 Q30 48.2 32.8 44.5 Z" fill="#ff7597" stroke="#4a2c11" stroke-width="1.4" stroke-linejoin="round"/>
+        `;
+      }
+      document.getElementById('sleepNoteLabel').textContent = sleepNote;
+      document.getElementById('moonFaceContainer').innerHTML = moonFaceSvg;
+
+      // Little tree grows as tasks are checked off
+      const done = state.tasks.filter(t => t.completed).length;
+      document.getElementById('treeAgeLabel').textContent = `Age ${done}`;
+      const scale = 1 + Math.min(0.32, done * 0.05);
+      document.getElementById('treeLeavesLayer').setAttribute('transform', `translate(40,45) scale(${scale}) translate(-40,-45)`);
+    }
+
+    // =========================================================================
+    // NATURAL LANGUAGE ADD & MODALS & NAVIGATION
+    // =========================================================================
+    function openTaskModalFromBar() {
+      const inputEl = document.getElementById('quickAddInput');
+      const raw = inputEl ? inputEl.value.trim() : '';
+      openTaskModal();
+      if (raw) {
+        const timeMatch = raw.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i);
+        let startMin = 11 * 60 + 30;
+        let cleanTitle = raw;
+
+        if (timeMatch) {
+          let h = parseInt(timeMatch[1], 10);
+          const m = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
+          const ampm = (timeMatch[3] || '').toLowerCase();
+          if (ampm === 'pm' && h < 12) h += 12;
+          if (ampm === 'am' && h === 12) h = 0;
+          if (h >= 8 && h <= 22) startMin = h * 60 + m;
+          cleanTitle = raw.replace(timeMatch[0], '').replace(/\b(mon|tue|wed|thu|fri|sat|sun|at|la)\b/gi, '').replace(/\s+/g, ' ').trim();
+        }
+        document.getElementById('mTitle').value = cleanTitle || raw;
+        document.getElementById('mStart').value = fmtTime(startMin);
+        inputEl.value = '';
+      }
+    }
+
+    function openTaskModal() {
+      document.getElementById('mDay').value = state.selectedDay || 'Mon';
+      document.getElementById('taskModal').classList.remove('hidden');
+      document.getElementById('taskModal').classList.add('flex');
+      setTimeout(() => document.getElementById('mTitle').focus(), 40);
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.add('hidden');
+      document.getElementById('taskModal').classList.remove('flex');
+    }
+
+    document.getElementById('modalTaskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('mTitle').value.trim();
+      if (!title) return;
+      const deadlineDay = document.getElementById('mDay').value || 'Mon';
+      const [hh, mm] = document.getElementById('mStart').value.split(':').map(Number);
+      const duration = Number(document.getElementById('mDuration').value);
+      const priority = document.getElementById('mPriority').value;
+      const isFixed = document.getElementById('mFixed').value === 'true';
+
+      const sel = state.selectedDay || 'Mon';
+      const preferredDay = isFixed
+        ? deadlineDay
+        : (dayIdx(sel) <= dayIdx(deadlineDay) ? sel : deadlineDay);
+
+      state.tasks.push({
+        id: 't_' + Date.now(),
+        title,
+        icon: '🌸',
+        preferredDay,
+        deadlineDay,
+        assignedDay: preferredDay,
+        startMin: hh * 60 + mm,
+        duration,
+        origDuration: duration,
+        priority,
+        isFixed,
+        completed: false,
+        color: 'pink'
+      });
+
+      document.getElementById('mTitle').value = '';
+      closeTaskModal();
+      reorganizeSchedule();
+    });
+
+    // Focus Timer Modal
+    let timerSec = 25 * 60;
+    let timerInterval = null;
+
+    function openTimerModal() {
+      document.getElementById('timerModal').classList.remove('hidden');
+      document.getElementById('timerModal').classList.add('flex');
+    }
+    function closeTimerModal() {
+      document.getElementById('timerModal').classList.add('hidden');
+      document.getElementById('timerModal').classList.remove('flex');
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timerStartBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Start';
+      } else {
+        btn.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          if (timerSec > 0) {
+            timerSec--;
+            const m = Math.floor(timerSec / 60);
+            const s = timerSec % 60;
+            document.getElementById('timerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          }
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSec = 25 * 60;
+      document.getElementById('timerDisplay').textContent = '25:00';
+      document.getElementById('timerStartBtn').textContent = 'Start';
+    }
+
+    function toggleMusic() {
+      state.musicPlaying = !state.musicPlaying;
+      document.getElementById('musicPlayIcon').textContent = state.musicPlaying ? '⏸' : '▶';
+    }
+
+    function toggleTodoDrawer() {
+      document.getElementById('todoChecklistPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    function renderAll() {
+      renderTimeline();
+      renderEnergyUI();
+      renderChecklist();
+      renderWidgets();
+    }
+
+    // Expose inline event handlers globally
+    window.openTimerModal = openTimerModal;
+    window.closeTimerModal = closeTimerModal;
+    window.toggleTimer = toggleTimer;
+    window.resetTimer = resetTimer;
+    window.resetDemoData = resetDemoData;
+    window.exportBackupFile = exportBackupFile;
+    window.importBackupFile = importBackupFile;
+    window.setEnergy = setEnergy;
+    window.toggleEnergyDrawer = toggleEnergyDrawer;
+    window.openTaskModalFromBar = openTaskModalFromBar;
+    window.openTaskModal = openTaskModal;
+    window.closeTaskModal = closeTaskModal;
+    window.toggleMusic = toggleMusic;
+    window.shiftTimeBy = shiftTimeBy;
+    window.triggerOverslept = triggerOverslept;
+    window.fitInTodos = fitInTodos;
+    window.startDragTimeNeedle = startDragTimeNeedle;
+    window.startDragBubble = startDragBubble;
+    window.restoreAllTasksToday = restoreAllTasksToday;
+    window.setWaterUnit = setWaterUnit;
+    window.changeWater = changeWater;
+    window.setMood = setMood;
+    window.setSleepHours = setSleepHours;
+    window.adjustSleepHours = adjustSleepHours;
+    window.selectDay = selectDay;
+    window.toggleTodoDrawer = toggleTodoDrawer;
+    window.toggleComplete = toggleComplete;
+    window.toggleLock = toggleLock;
+    window.deleteTask = deleteTask;
+
+    // Register dynamic PWA Web App Manifest so it can be installed on desktop/mobile
+    (function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="128" fill="#2d1720"/><path d="M256 72L304 208L440 256L304 304L256 440L208 304L72 256L208 208L256 72Z" fill="#f7a8c8"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'daily-planner — Smart Energy Planner',
+          short_name: 'daily-planner',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#2d1720',
+          theme_color: '#2d1720',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    initTimelineAxis();
+    if (state.hasSavedData) {
+      renderAll();
+    } else {
+      reorganizeSchedule();
+    }
+  </script>
+</body>
+</html>
