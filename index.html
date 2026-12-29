@@ -324,71 +324,10 @@
             placeholder="Tap to add activity (e.g. dentist tue 4pm)"
             class="w-full theme-surface-pill cursor-pointer text-xs placeholder:opacity-65 rounded-full pl-4 pr-16 py-3 sm:py-2.5 border focus:outline-none transition"
           />
-          <button type="button" onclick="openTaskModalFromBar()" class="absolute right-1.5 px-4 sm:px-3.5 py-1.5 sm:py-1 rounded-full theme-btn text-xs font-medium transition">
+          <button type="button" onclick="openTaskModalFromBar()" class="absolute right-1.5 px-3.5 py-1.5 sm:py-1 rounded-full theme-btn text-xs font-medium transition">
             Add
           </button>
         </form>
-
-        <!-- Music Mini-Player Widget -->
-        <div class="relative flex items-center justify-between sm:justify-start gap-2.5 theme-surface-pill px-3 py-2 sm:py-1.5 rounded-2xl border">
-          <!-- Hidden YouTube Audio Engine Container -->
-          <div id="ytAudioHost" class="fixed -left-[9999px] -top-[9999px] w-1 h-1 opacity-0 pointer-events-none" aria-hidden="true"></div>
-
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div id="musicCoverIcon" class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg flex items-center justify-center text-white text-sm sm:text-xs shadow shrink-0" style="background: linear-gradient(135deg, hsl(var(--theme-h), 55%, 45%), hsl(calc(var(--accent-h) + 18), 72%, 68%));">
-              🌙
-            </div>
-            <div class="pr-1 min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-1.5">
-                <button type="button" onclick="toggleMusicPlaylist()" title="Click to choose song" class="text-left block min-w-0 flex-1 hover:opacity-85 transition">
-                  <p id="musicTrackTitle" class="text-xs sm:text-[11px] font-medium leading-tight truncate sm:max-w-[145px]">Sleep Token • Take Me Back to Eden</p>
-                </button>
-                <span id="musicStatusBadge" class="text-[9px] px-1.5 py-0.2 rounded-full bg-white/10 theme-accent-text shrink-0">Tap ▶</span>
-              </div>
-              <div class="flex items-center gap-2 sm:gap-1.5 text-xs sm:text-[10px] theme-muted-text mt-1 sm:mt-0.5">
-                <button type="button" onclick="prevSong()" title="Previous song" class="p-1 sm:p-0.5 hover:text-white transition">⏮</button>
-                <button type="button" onclick="toggleMusic()" id="musicPlayIcon" title="Play / Pause" class="p-1 sm:p-0.5 hover:text-white transition">▶</button>
-                <button type="button" onclick="nextSong()" title="Next song" class="p-1 sm:p-0.5 hover:text-white transition">⏭</button>
-                <div onclick="seekMusicProgress(event)" title="Click to seek" class="flex-1 sm:w-14 h-2 sm:h-1.5 bg-black/35 rounded-full overflow-hidden cursor-pointer relative">
-                  <div id="musicProgressBar" class="w-1/3 h-full transition-all duration-300 pointer-events-none" style="background-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));"></div>
-                </div>
-                <button type="button" onclick="toggleMusicMute()" id="musicMuteBtn" title="Mute / Unmute" class="p-1 sm:p-0.5 hover:text-white transition">🔊</button>
-                <button type="button" onclick="toggleMusicPlaylist()" title="Playlist" class="p-1 sm:p-0.5 hover:text-white transition">▾</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dropdown Song Selector (Bottom Sheet on Mobile) -->
-          <div id="musicPlaylistMenu" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 bottom-20 sm:bottom-auto sm:top-full sm:mt-2 sm:w-80 melodie-card rounded-3xl sm:rounded-2xl p-3.5 sm:p-3 z-50 border border-white/15 shadow-2xl space-y-2.5">
-            <div class="px-1 text-[11px] sm:text-[10px] uppercase tracking-wider theme-muted-text flex items-center justify-between">
-              <span>Playlist (Audio Live)</span>
-              <div class="flex items-center gap-2">
-                <span id="musicPlaylistCount">6 songs</span>
-                <button type="button" onclick="toggleMusicPlaylist()" class="sm:hidden text-xs px-1.5 py-0.5 rounded-full theme-btn">✕</button>
-              </div>
-            </div>
-
-            <!-- Volume & Audio Mode Controls -->
-            <div class="melodie-inset rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]">
-              <span class="theme-muted-text shrink-0">🔊 Volum</span>
-              <input id="musicVolumeSlider" type="range" min="0" max="100" value="75" oninput="setMusicVolume(this.value)" class="w-full melodie-slider" />
-              <span id="musicVolumeLabel" class="theme-accent-text font-semibold w-8 text-right shrink-0">75%</span>
-            </div>
-
-            <div id="musicPlaylistItems" class="space-y-1 max-h-56 overflow-y-auto">
-              <!-- Populated by JS -->
-            </div>
-
-            <!-- Upload local MP3/Audio Option -->
-            <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[10px]">
-              <span class="theme-muted-text truncate">Sau adaugă MP3 din dispozitiv:</span>
-              <label class="px-2.5 py-1 rounded-full theme-btn cursor-pointer font-medium shrink-0 transition">
-                + MP3 Local
-                <input type="file" accept="audio/*" multiple onchange="handleLocalAudioUpload(event)" class="hidden" />
-              </label>
-            </div>
-          </div>
-        </div>
       </div>
     </header>
 
@@ -1324,11 +1263,6 @@
         waterUnit: 'glasses',
         mood: 'Good',
         sleepHours: 9,
-        musicPlaying: false,
-        musicVolume: 75,
-        musicMuted: false,
-        currentSongIdx: 0,
-        musicProgressPct: 0,
         tasks: buildInitialTasks()
       };
     }
@@ -2672,335 +2606,7 @@
       document.getElementById('timerStartBtn').textContent = 'Start';
     }
 
-    function toggleMusic() {
-      state.musicPlaying = !state.musicPlaying;
-      if (state.musicPlaying) {
-        startActiveAudioPlayback();
-      } else {
-        pauseActiveAudioPlayback();
-      }
-      saveState();
-      renderMusicWidget();
-    }
-
-    const PLAYLIST_SONGS = [
-      { artist: 'Sleep Token', title: 'Take Me Back to Eden', icon: '🌙', ytId: 'vFHBOKa_ZG0', chord: [220, 261.63, 329.63, 392.0] },
-      { artist: 'Sleep Token', title: 'Gethsemane', icon: '🕯️', ytId: 'J1s5E_N3t6w', chord: [196.0, 233.08, 293.66, 349.23] },
-      { artist: 'Teddy Swims', title: 'Mr. Know It All', icon: '🎙️', ytId: '6bK4gK8wR2Y', chord: [174.61, 220.0, 261.63, 329.63] },
-      { artist: 'Ariana Grande', title: 'thank u, next', icon: '💌', ytId: 'gl1aHhXnN1k', chord: [246.94, 293.66, 369.99, 440.0] },
-      { artist: 'Ariana Grande', title: 'past life (acapella)', icon: '✨', ytId: '7k6Q2f6n0bA', chord: [261.63, 311.13, 392.0, 466.16] },
-      { artist: 'Ariana Grande', title: 'One Last Time', icon: '🌌', ytId: 'BPgEgaPk62M', chord: [207.65, 261.63, 311.13, 415.30] }
-    ];
-
-    // =========================================================================
-    // REAL AUDIO ENGINE (YouTube IFrame Player + Local MP3 + WebAudio Fallback)
-    // =========================================================================
-    let ytPlayer = null;
-    let ytApiReady = false;
-    let htmlAudioEl = new Audio();
-    htmlAudioEl.crossOrigin = 'anonymous';
-    let ambientCtx = null;
-    let ambientNodes = [];
-    let audioSourceMode = 'idle'; // 'youtube' | 'local' | 'ambient' | 'idle'
-
-    htmlAudioEl.addEventListener('ended', () => nextSong());
-    htmlAudioEl.addEventListener('timeupdate', () => {
-      if (audioSourceMode === 'local' && htmlAudioEl.duration > 0) {
-        state.musicProgressPct = (htmlAudioEl.currentTime / htmlAudioEl.duration) * 100;
-        const barEl = document.getElementById('musicProgressBar');
-        if (barEl) barEl.style.width = `${Math.max(2, state.musicProgressPct)}%`;
-      }
-    });
-
-    function initYouTubeAudioEngine() {
-      if (window.YT && window.YT.Player) {
-        createYtPlayerInstance();
-        return;
-      }
-      window.onYouTubeIframeAPIReady = () => {
-        createYtPlayerInstance();
-      };
-      if (!document.getElementById('yt-iframe-api-script')) {
-        const tag = document.createElement('script');
-        tag.id = 'yt-iframe-api-script';
-        tag.src = 'https://www.youtube.com/iframe_api';
-        document.head.appendChild(tag);
-      }
-    }
-
-    function createYtPlayerInstance() {
-      const host = document.getElementById('ytAudioHost');
-      if (!host || ytPlayer) return;
-      const startSong = PLAYLIST_SONGS[state.currentSongIdx || 0] || PLAYLIST_SONGS[0];
-      ytPlayer = new YT.Player('ytAudioHost', {
-        height: '1',
-        width: '1',
-        videoId: startSong.ytId,
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          rel: 0
-        },
-        events: {
-          onReady: () => {
-            ytApiReady = true;
-            applyVolumeToEngines();
-            if (state.musicPlaying) {
-              startActiveAudioPlayback();
-            }
-          },
-          onStateChange: e => {
-            if (e.data === YT.PlayerState.ENDED) {
-              nextSong();
-            } else if (e.data === YT.PlayerState.PLAYING) {
-              audioSourceMode = 'youtube';
-              stopAmbientFallback();
-              renderMusicWidget();
-            }
-          },
-          onError: () => {
-            // If YouTube embed is blocked on a specific track/network, switch seamlessly to gentle WebAudio synth
-            if (state.musicPlaying) {
-              startAmbientFallback();
-              renderMusicWidget();
-            }
-          }
-        }
-      });
-    }
-
-    function stopAmbientFallback() {
-      ambientNodes.forEach(n => {
-        try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (e) {}
-      });
-      ambientNodes = [];
-    }
-
-    function startAmbientFallback() {
-      stopAmbientFallback();
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!ambientCtx) ambientCtx = new AudioCtx();
-        if (ambientCtx.state === 'suspended') ambientCtx.resume();
-
-        const idx = ((state.currentSongIdx || 0) % PLAYLIST_SONGS.length + PLAYLIST_SONGS.length) % PLAYLIST_SONGS.length;
-        const song = PLAYLIST_SONGS[idx];
-        const freqs = song.chord || [220, 261.63, 329.63, 392.0];
-
-        const masterGain = ambientCtx.createGain();
-        const vol = state.musicMuted ? 0 : ((state.musicVolume ?? 75) / 100) * 0.08;
-        masterGain.gain.setValueAtTime(vol, ambientCtx.currentTime);
-        masterGain.connect(ambientCtx.destination);
-        ambientNodes.push(masterGain);
-
-        freqs.forEach((f, i) => {
-          const osc = ambientCtx.createOscillator();
-          const noteGain = ambientCtx.createGain();
-          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(f, ambientCtx.currentTime);
-          noteGain.gain.setValueAtTime(0.25 / freqs.length, ambientCtx.currentTime);
-          osc.connect(noteGain);
-          noteGain.connect(masterGain);
-          osc.start();
-          ambientNodes.push(osc, noteGain);
-        });
-        audioSourceMode = 'ambient';
-      } catch (e) {}
-    }
-
-    function applyVolumeToEngines() {
-      const vol = state.musicMuted ? 0 : Math.max(0, Math.min(100, Number(state.musicVolume ?? 75)));
-      htmlAudioEl.volume = vol / 100;
-      if (ytPlayer && ytApiReady && typeof ytPlayer.setVolume === 'function') {
-        try {
-          if (state.musicMuted) ytPlayer.mute();
-          else {
-            ytPlayer.unMute();
-            ytPlayer.setVolume(vol);
-          }
-        } catch (e) {}
-      }
-      if (audioSourceMode === 'ambient' && state.musicPlaying) {
-        startAmbientFallback();
-      }
-    }
-
-    function startActiveAudioPlayback() {
-      const idx = ((state.currentSongIdx || 0) % PLAYLIST_SONGS.length + PLAYLIST_SONGS.length) % PLAYLIST_SONGS.length;
-      const song = PLAYLIST_SONGS[idx];
-      applyVolumeToEngines();
-
-      if (song.localUrl) {
-        if (ytPlayer && ytApiReady && typeof ytPlayer.pauseVideo === 'function') {
-          try { ytPlayer.pauseVideo(); } catch (e) {}
-        }
-        stopAmbientFallback();
-        if (htmlAudioEl.src !== song.localUrl) {
-          htmlAudioEl.src = song.localUrl;
-        }
-        audioSourceMode = 'local';
-        htmlAudioEl.play().catch(() => startAmbientFallback());
-        return;
-      }
-
-      htmlAudioEl.pause();
-      if (ytPlayer && ytApiReady && typeof ytPlayer.loadVideoById === 'function') {
-        try {
-          const currentLoadedId = ytPlayer.getVideoData && ytPlayer.getVideoData().video_id;
-          if (currentLoadedId !== song.ytId) {
-            ytPlayer.loadVideoById(song.ytId);
-          } else {
-            ytPlayer.playVideo();
-          }
-          audioSourceMode = 'youtube';
-          return;
-        } catch (e) {}
-      }
-      startAmbientFallback();
-    }
-
-    function pauseActiveAudioPlayback() {
-      htmlAudioEl.pause();
-      stopAmbientFallback();
-      if (ytPlayer && ytApiReady && typeof ytPlayer.pauseVideo === 'function') {
-        try { ytPlayer.pauseVideo(); } catch (e) {}
-      }
-      audioSourceMode = 'idle';
-    }
-
-    function setMusicVolume(val) {
-      state.musicVolume = Math.max(0, Math.min(100, Number(val)));
-      if (state.musicVolume > 0) state.musicMuted = false;
-      applyVolumeToEngines();
-      saveState();
-      renderMusicWidget();
-    }
-
-    function toggleMusicMute() {
-      state.musicMuted = !state.musicMuted;
-      applyVolumeToEngines();
-      saveState();
-      renderMusicWidget();
-    }
-
-    function seekMusicProgress(event) {
-      const rect = event.currentTarget.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
-      state.musicProgressPct = pct;
-      if (audioSourceMode === 'local' && htmlAudioEl.duration > 0) {
-        htmlAudioEl.currentTime = (pct / 100) * htmlAudioEl.duration;
-      } else if (ytPlayer && ytApiReady && typeof ytPlayer.getDuration === 'function') {
-        try {
-          const dur = ytPlayer.getDuration();
-          if (dur > 0) ytPlayer.seekTo((pct / 100) * dur, true);
-        } catch (e) {}
-      }
-      renderMusicWidget();
-    }
-
-    function handleLocalAudioUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      files.forEach(file => {
-        const cleanName = file.name.replace(/\.[^/.]+$/, '');
-        const url = URL.createObjectURL(file);
-        PLAYLIST_SONGS.push({
-          artist: 'Local Audio',
-          title: cleanName,
-          icon: '🎧',
-          localUrl: url
-        });
-      });
-      selectSong(PLAYLIST_SONGS.length - files.length);
-    }
-
-    function selectSong(idx) {
-      state.currentSongIdx = ((idx % PLAYLIST_SONGS.length) + PLAYLIST_SONGS.length) % PLAYLIST_SONGS.length;
-      state.musicProgressPct = 2;
-      state.musicPlaying = true;
-      startActiveAudioPlayback();
-      saveState();
-      renderMusicWidget();
-      const menu = document.getElementById('musicPlaylistMenu');
-      if (menu) menu.classList.add('hidden');
-    }
-
-    function nextSong() {
-      selectSong((state.currentSongIdx || 0) + 1);
-    }
-
-    function prevSong() {
-      selectSong((state.currentSongIdx || 0) - 1);
-    }
-
-    function toggleMusicPlaylist() {
-      const menu = document.getElementById('musicPlaylistMenu');
-      if (!menu) return;
-      menu.classList.toggle('hidden');
-      renderMusicWidget();
-    }
-
-    function renderMusicWidget() {
-      const idx = ((state.currentSongIdx || 0) % PLAYLIST_SONGS.length + PLAYLIST_SONGS.length) % PLAYLIST_SONGS.length;
-      const song = PLAYLIST_SONGS[idx];
-      const titleEl = document.getElementById('musicTrackTitle');
-      const iconEl = document.getElementById('musicCoverIcon');
-      const playEl = document.getElementById('musicPlayIcon');
-      const muteEl = document.getElementById('musicMuteBtn');
-      const statusEl = document.getElementById('musicStatusBadge');
-      const barEl = document.getElementById('musicProgressBar');
-      const listEl = document.getElementById('musicPlaylistItems');
-      const countEl = document.getElementById('musicPlaylistCount');
-      const volSlider = document.getElementById('musicVolumeSlider');
-      const volLabel = document.getElementById('musicVolumeLabel');
-
-      if (titleEl) titleEl.textContent = `${song.artist} • ${song.title}`;
-      if (iconEl) iconEl.textContent = song.icon;
-      if (playEl) playEl.textContent = state.musicPlaying ? '⏸' : '▶';
-      if (muteEl) muteEl.textContent = (state.musicMuted || (state.musicVolume ?? 75) === 0) ? '🔇' : '🔊';
-      if (statusEl) {
-        statusEl.textContent = state.musicPlaying
-          ? (audioSourceMode === 'ambient' ? 'Ambient' : 'Live')
-          : 'Tap ▶';
-      }
-      if (barEl) barEl.style.width = `${Math.max(2, Math.min(100, state.musicProgressPct || 0))}%`;
-      if (countEl) countEl.textContent = `${PLAYLIST_SONGS.length} songs`;
-      if (volSlider) volSlider.value = state.musicMuted ? 0 : (state.musicVolume ?? 75);
-      if (volLabel) volLabel.textContent = `${state.musicMuted ? 0 : (state.musicVolume ?? 75)}%`;
-
-      if (listEl) {
-        listEl.innerHTML = PLAYLIST_SONGS.map((s, i) => {
-          const active = i === idx;
-          return `
-            <button
-              type="button"
-              onclick="selectSong(${i})"
-              class="w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2 transition ${active ? 'theme-accent-btn font-semibold' : 'hover:bg-white/10'}"
-            >
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xs shrink-0">${s.icon}</span>
-                <div class="min-w-0">
-                  <p class="text-[11px] leading-tight truncate">${s.title}</p>
-                  <p class="text-[9px] opacity-75 truncate">${s.artist}</p>
-                </div>
-              </div>
-              <span class="text-[10px] shrink-0">${active ? (state.musicPlaying ? '♫' : '❚❚') : ''}</span>
-            </button>
-          `;
-        }).join('');
-      }
-    }
-
     document.addEventListener('click', e => {
-      const menu = document.getElementById('musicPlaylistMenu');
-      if (menu && !menu.classList.contains('hidden') && !e.target.closest('#musicPlaylistMenu') && !e.target.closest('[onclick*="toggleMusicPlaylist"]')) {
-        menu.classList.add('hidden');
-      }
       const profileMenu = document.getElementById('profileMenuPopover');
       if (profileMenu && !profileMenu.classList.contains('hidden') && !e.target.closest('#profileMenuPopover') && !e.target.closest('[onclick*="toggleProfileMenu"]')) {
         profileMenu.classList.add('hidden');
@@ -3021,7 +2627,6 @@
       renderEnergyUI();
       renderChecklist();
       renderWidgets();
-      renderMusicWidget();
       updateUndoButtonUI();
     }
 
@@ -3053,15 +2658,6 @@
     window.openTaskModalFromBar = openTaskModalFromBar;
     window.openTaskModal = openTaskModal;
     window.closeTaskModal = closeTaskModal;
-    window.toggleMusic = toggleMusic;
-    window.selectSong = selectSong;
-    window.nextSong = nextSong;
-    window.prevSong = prevSong;
-    window.toggleMusicPlaylist = toggleMusicPlaylist;
-    window.setMusicVolume = setMusicVolume;
-    window.toggleMusicMute = toggleMusicMute;
-    window.seekMusicProgress = seekMusicProgress;
-    window.handleLocalAudioUpload = handleLocalAudioUpload;
     window.shiftTimeBy = shiftTimeBy;
     window.syncWithSystemClock = syncWithSystemClock;
     window.triggerOverslept = triggerOverslept;
@@ -3104,7 +2700,6 @@
     })();
 
     applyThemeVariables(state.themeHue ?? 335, state.themeSat ?? 42, state.themeLShift ?? 0, state.themePreset ?? 'dusty_rose');
-    initYouTubeAudioEngine();
     initTimelineAxis();
     updateLiveHeaderClock();
     if (state.hasSavedData) {
@@ -3117,26 +2712,6 @@
       reorganizeSchedule();
     }
     setTimeout(scrollTimelineToCurrentTime, 80);
-
-    // Smooth 1-second progress sync for YouTube / Ambient audio
-    setInterval(() => {
-      if (!state.musicPlaying) return;
-      if (audioSourceMode === 'youtube' && ytPlayer && ytApiReady && typeof ytPlayer.getCurrentTime === 'function') {
-        try {
-          const cur = ytPlayer.getCurrentTime();
-          const dur = ytPlayer.getDuration();
-          if (dur > 0) {
-            state.musicProgressPct = (cur / dur) * 100;
-            const barEl = document.getElementById('musicProgressBar');
-            if (barEl) barEl.style.width = `${Math.max(2, state.musicProgressPct)}%`;
-          }
-        } catch (e) {}
-      } else if (audioSourceMode === 'ambient') {
-        state.musicProgressPct = ((state.musicProgressPct || 0) + 0.5) % 100;
-        const barEl = document.getElementById('musicProgressBar');
-        if (barEl) barEl.style.width = `${Math.max(2, state.musicProgressPct)}%`;
-      }
-    }, 1000);
 
     setInterval(() => {
       updateLiveHeaderClock();
