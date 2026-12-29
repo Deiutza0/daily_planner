@@ -194,6 +194,10 @@
             Fit in my to-dos
           </button>
 
+          <button onclick="rolloverUnfinishedTasks()" title="Mută task-urile ne-fixate neterminate în zilele următoare" class="px-3.5 py-1.5 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#f5dce7] text-xs font-medium transition">
+            Roll over
+          </button>
+
           <button onclick="openTimerModal()" class="px-3.5 py-1.5 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#f5dce7] text-xs font-medium transition">
             Timer
           </button>
@@ -566,10 +570,10 @@
           <label class="block text-xs text-[#c7abc4] mb-1">Title</label>
           <input id="mTitle" type="text" required placeholder="e.g. Pilates, Project presentation..." class="w-full bg-[#181018] text-sm text-white rounded-2xl px-4 py-2.5 border border-white/10 focus:border-[#f1a7c8] focus:outline-none" />
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-[#c7abc4] mb-1">Must be done by</label>
-            <select id="mDay" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
+            <select id="mDay" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3.5 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
               <option value="Mon">Mon</option>
               <option value="Tue">Tue</option>
               <option value="Wed">Wed</option>
@@ -581,16 +585,20 @@
           </div>
           <div>
             <label class="block text-xs text-[#c7abc4] mb-1">Start time</label>
-            <input id="mStart" type="time" value="11:30" required class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none" />
+            <input id="mStart" type="time" value="11:30" required class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3.5 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none" />
           </div>
-          <div>
-            <label class="block text-xs text-[#c7abc4] mb-1">Duration</label>
-            <select id="mDuration" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
-              <option value="30">30 min</option>
-              <option value="45">45 min</option>
-              <option value="60" selected>1 hour</option>
-              <option value="90">1h 30 min</option>
-            </select>
+        </div>
+        <div>
+          <label class="block text-xs text-[#c7abc4] mb-1">Duration (hours & minutes)</label>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="relative flex items-center">
+              <input id="mDurHours" type="number" min="0" max="14" step="1" value="1" required class="w-full bg-[#181018] text-sm text-white rounded-2xl pl-3.5 pr-12 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none" />
+              <span class="absolute right-3.5 text-xs text-[#9e829c] pointer-events-none">hours</span>
+            </div>
+            <div class="relative flex items-center">
+              <input id="mDurMins" type="number" min="0" max="55" step="5" value="0" required class="w-full bg-[#181018] text-sm text-white rounded-2xl pl-3.5 pr-12 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none" />
+              <span class="absolute right-3.5 text-xs text-[#9e829c] pointer-events-none">min</span>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1083,16 +1091,79 @@
       reorganizeSchedule();
     }
 
+    function rolloverUnfinishedTasks() {
+      const todayCode = getLaptopDayCode();
+      const todayIdx = dayIdx(todayCode);
+      const sel = state.selectedDay || todayCode;
+      const now = state.currentTimeMin;
+      let rolledCount = 0;
+
+      state.tasks.forEach(t => {
+        if (t.completed || t.isFixed) return;
+        const currAssigned = t.assignedDay || t.preferredDay || todayCode;
+        const currIdx = dayIdx(currAssigned);
+
+        const isPastDay = currIdx < todayIdx;
+        const isSelectedDayPastTime = (currAssigned === sel) && (sel !== todayCode || (t.startMin + t.duration <= now));
+
+        if (isPastDay || isSelectedDayPastTime) {
+          const targetIdx = Math.min(6, Math.max(todayIdx, currIdx + 1));
+          const targetDay = WEEK_DAYS[targetIdx];
+          if (targetDay !== currAssigned) {
+            t.preferredDay = targetDay;
+            t.assignedDay = targetDay;
+            if (dayIdx(t.deadlineDay) < targetIdx) {
+              t.deadlineDay = targetDay;
+            }
+            rolledCount++;
+          }
+        }
+      });
+
+      reorganizeSchedule();
+      if (rolledCount > 0) {
+        document.getElementById('timelineStatusCaption').textContent =
+          `Rolled over ${rolledCount} unfinished flexible ${rolledCount === 1 ? 'task' : 'tasks'} into upcoming days.`;
+      }
+    }
+
+    function autoCarryOverPastUnfinished() {
+      const todayCode = getLaptopDayCode();
+      const todayIdx = dayIdx(todayCode);
+      let carried = false;
+
+      state.tasks.forEach(t => {
+        if (t.completed || t.isFixed) return;
+        const currDay = t.assignedDay || t.preferredDay || todayCode;
+        const currIdx = dayIdx(currDay);
+        if (currIdx < todayIdx) {
+          t.preferredDay = todayCode;
+          t.assignedDay = todayCode;
+          if (dayIdx(t.deadlineDay) < todayIdx) {
+            t.deadlineDay = todayCode;
+          }
+          carried = true;
+        }
+      });
+
+      return carried;
+    }
+
     function reorganizeSchedule() {
       const now = state.currentTimeMin;
       const info = getEnergyLimit(state.energy);
       const todayCode = getLaptopDayCode();
+      const todayIdx = dayIdx(todayCode);
 
-      // Reset durations and assign each task back to its preferred start day
+      autoCarryOverPastUnfinished();
+
       state.tasks.forEach(t => {
         t.duration = t.origDuration || t.duration;
         if (!t.preferredDay) t.preferredDay = t.dueDay || todayCode;
         if (!t.deadlineDay) t.deadlineDay = t.dueDay || 'Sun';
+        if (!t.completed && !t.isFixed && dayIdx(t.preferredDay) < todayIdx) {
+          t.preferredDay = todayCode;
+        }
         if (dayIdx(t.preferredDay) > dayIdx(t.deadlineDay)) {
           t.preferredDay = t.deadlineDay;
         }
@@ -1102,7 +1173,6 @@
       const movedList = [];
       const shiftedDaysList = [];
 
-      // Distribute tasks day-by-day (Mon -> Sun), respecting Energy capacity AND ensuring every task lands ON OR BEFORE its deadlineDay
       for (let dIdx = 0; dIdx < WEEK_DAYS.length; dIdx++) {
         const day = WEEK_DAYS[dIdx];
         const dayTasks = state.tasks.filter(t => t.assignedDay === day);
@@ -1164,7 +1234,16 @@
             task.startMin = 9 * 60 + 30;
             if (isToday) shiftedDaysList.push(`${task.title} → ${task.assignedDay}`);
           } else if (!placed) {
-            task.startMin = Math.max(TL_START, TL_END - task.duration);
+            if (dIdx < WEEK_DAYS.length - 1) {
+              const tomorrow = WEEK_DAYS[dIdx + 1];
+              task.assignedDay = tomorrow;
+              task.preferredDay = tomorrow;
+              if (dayIdx(task.deadlineDay) < dIdx + 1) task.deadlineDay = tomorrow;
+              task.startMin = 9 * 60 + 30;
+              if (isToday) shiftedDaysList.push(`${task.title} → ${tomorrow}`);
+            } else {
+              task.startMin = Math.max(TL_START, TL_END - task.duration);
+            }
           }
         }
       }
@@ -1685,6 +1764,8 @@
       populateModalDayOptions();
       const todayCode = getLaptopDayCode();
       document.getElementById('mDay').value = state.selectedDay || todayCode;
+      document.getElementById('mDurHours').value = 1;
+      document.getElementById('mDurMins').value = 0;
       document.getElementById('taskModal').classList.remove('hidden');
       document.getElementById('taskModal').classList.add('flex');
       setTimeout(() => document.getElementById('mTitle').focus(), 40);
@@ -1702,7 +1783,9 @@
       if (!title) return;
       const deadlineDay = document.getElementById('mDay').value || todayCode;
       const [hh, mm] = document.getElementById('mStart').value.split(':').map(Number);
-      const duration = Number(document.getElementById('mDuration').value);
+      const durHours = Math.max(0, Math.min(14, parseInt(document.getElementById('mDurHours').value, 10) || 0));
+      const durMins = Math.max(0, Math.min(59, parseInt(document.getElementById('mDurMins').value, 10) || 0));
+      const duration = Math.max(10, Math.min(14 * 60, durHours * 60 + durMins));
       const priority = document.getElementById('mPriority').value;
       const isFixed = document.getElementById('mFixed').value === 'true';
 
@@ -1808,6 +1891,7 @@
     window.syncWithSystemClock = syncWithSystemClock;
     window.triggerOverslept = triggerOverslept;
     window.fitInTodos = fitInTodos;
+    window.rolloverUnfinishedTasks = rolloverUnfinishedTasks;
     window.startDragTimeNeedle = startDragTimeNeedle;
     window.startDragBubble = startDragBubble;
     window.restoreAllTasksToday = restoreAllTasksToday;
@@ -1847,7 +1931,11 @@
     initTimelineAxis();
     updateLiveHeaderClock();
     if (state.hasSavedData) {
-      renderAll();
+      if (autoCarryOverPastUnfinished()) {
+        reorganizeSchedule();
+      } else {
+        renderAll();
+      }
     } else {
       reorganizeSchedule();
     }
