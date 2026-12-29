@@ -259,17 +259,33 @@
         </form>
 
         <!-- Music Mini-Player Widget -->
-        <div class="hidden sm:flex items-center gap-2.5 theme-surface-pill px-3 py-1.5 rounded-2xl border">
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs shadow" style="background: linear-gradient(135deg, hsl(var(--theme-h), 55%, 45%), hsl(calc(var(--accent-h) + 18), 72%, 68%));">
-            🎄
+        <div class="relative flex items-center gap-2.5 theme-surface-pill px-3 py-1.5 rounded-2xl border">
+          <div id="musicCoverIcon" class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs shadow shrink-0" style="background: linear-gradient(135deg, hsl(var(--theme-h), 55%, 45%), hsl(calc(var(--accent-h) + 18), 72%, 68%));">
+            🌙
           </div>
-          <div class="pr-1">
-            <p class="text-[11px] font-medium leading-tight truncate max-w-[145px]">Andy Williams • It's the Most...</p>
-            <div class="flex items-center gap-2 text-[10px] theme-muted-text mt-0.5">
-              <button onclick="toggleMusic()" id="musicPlayIcon" class="hover:text-white">⏸</button>
-              <div class="w-16 h-1 bg-black/30 rounded-full overflow-hidden">
-                <div class="w-2/3 h-full" style="background-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));"></div>
+          <div class="pr-1 min-w-0">
+            <button type="button" onclick="toggleMusicPlaylist()" title="Click to choose song" class="text-left block w-full hover:opacity-85 transition">
+              <p id="musicTrackTitle" class="text-[11px] font-medium leading-tight truncate max-w-[165px]">Sleep Token • Take Me Back to Eden</p>
+            </button>
+            <div class="flex items-center gap-1.5 text-[10px] theme-muted-text mt-0.5">
+              <button type="button" onclick="prevSong()" title="Previous song" class="hover:text-white transition">⏮</button>
+              <button type="button" onclick="toggleMusic()" id="musicPlayIcon" title="Play / Pause" class="hover:text-white transition">⏸</button>
+              <button type="button" onclick="nextSong()" title="Next song" class="hover:text-white transition">⏭</button>
+              <div class="w-14 h-1 bg-black/30 rounded-full overflow-hidden">
+                <div id="musicProgressBar" class="w-1/3 h-full transition-all duration-500" style="background-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));"></div>
               </div>
+              <button type="button" onclick="toggleMusicPlaylist()" title="Playlist" class="hover:text-white transition ml-0.5">▾</button>
+            </div>
+          </div>
+
+          <!-- Dropdown Song Selector -->
+          <div id="musicPlaylistMenu" class="hidden absolute right-0 top-full mt-2 w-72 melodie-card rounded-2xl p-2 z-50 border border-white/15 shadow-2xl">
+            <div class="px-2.5 py-1 text-[10px] uppercase tracking-wider theme-muted-text flex items-center justify-between">
+              <span>Playlist</span>
+              <span id="musicPlaylistCount">6 songs</span>
+            </div>
+            <div id="musicPlaylistItems" class="space-y-1 max-h-56 overflow-y-auto mt-1">
+              <!-- Populated by JS -->
             </div>
           </div>
         </div>
@@ -1175,6 +1191,8 @@
         mood: 'Good',
         sleepHours: 9,
         musicPlaying: true,
+        currentSongIdx: 0,
+        musicProgressPct: 35,
         tasks: buildInitialTasks()
       };
     }
@@ -2281,8 +2299,87 @@
 
     function toggleMusic() {
       state.musicPlaying = !state.musicPlaying;
-      document.getElementById('musicPlayIcon').textContent = state.musicPlaying ? '⏸' : '▶';
+      saveState();
+      renderMusicWidget();
     }
+
+    const PLAYLIST_SONGS = [
+      { artist: 'Sleep Token', title: 'Take Me Back to Eden', icon: '🌙' },
+      { artist: 'Sleep Token', title: 'Gethsemane', icon: '🕯️' },
+      { artist: 'Teddy Swims', title: 'Mr. Know It All', icon: '🎙️' },
+      { artist: 'Ariana Grande', title: 'thank u, next', icon: '💌' },
+      { artist: 'Ariana Grande', title: 'past life (acapella)', icon: '✨' },
+      { artist: 'Ariana Grande', title: 'One Last Time', icon: '🌌' }
+    ];
+
+    function selectSong(idx) {
+      state.currentSongIdx = ((idx % PLAYLIST_SONGS.length) + PLAYLIST_SONGS.length) % PLAYLIST_SONGS.length;
+      state.musicProgressPct = 12;
+      state.musicPlaying = true;
+      saveState();
+      renderMusicWidget();
+      const menu = document.getElementById('musicPlaylistMenu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    function nextSong() {
+      selectSong((state.currentSongIdx || 0) + 1);
+    }
+
+    function prevSong() {
+      selectSong((state.currentSongIdx || 0) - 1);
+    }
+
+    function toggleMusicPlaylist() {
+      const menu = document.getElementById('musicPlaylistMenu');
+      if (!menu) return;
+      menu.classList.toggle('hidden');
+      renderMusicWidget();
+    }
+
+    function renderMusicWidget() {
+      const idx = ((state.currentSongIdx || 0) % PLAYLIST_SONGS.length + PLAYLIST_SONGS.length) % PLAYLIST_SONGS.length;
+      const song = PLAYLIST_SONGS[idx];
+      const titleEl = document.getElementById('musicTrackTitle');
+      const iconEl = document.getElementById('musicCoverIcon');
+      const playEl = document.getElementById('musicPlayIcon');
+      const barEl = document.getElementById('musicProgressBar');
+      const listEl = document.getElementById('musicPlaylistItems');
+
+      if (titleEl) titleEl.textContent = `${song.artist} • ${song.title}`;
+      if (iconEl) iconEl.textContent = song.icon;
+      if (playEl) playEl.textContent = state.musicPlaying ? '⏸' : '▶';
+      if (barEl) barEl.style.width = `${Math.max(5, Math.min(100, state.musicProgressPct || 35))}%`;
+
+      if (listEl) {
+        listEl.innerHTML = PLAYLIST_SONGS.map((s, i) => {
+          const active = i === idx;
+          return `
+            <button
+              type="button"
+              onclick="selectSong(${i})"
+              class="w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2 transition ${active ? 'theme-accent-btn font-semibold' : 'hover:bg-white/10'}"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs shrink-0">${s.icon}</span>
+                <div class="min-w-0">
+                  <p class="text-[11px] leading-tight truncate">${s.title}</p>
+                  <p class="text-[9px] opacity-75 truncate">${s.artist}</p>
+                </div>
+              </div>
+              <span class="text-[10px] shrink-0">${active ? (state.musicPlaying ? '♫' : '❚❚') : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('musicPlaylistMenu');
+      if (menu && !menu.classList.contains('hidden') && !e.target.closest('#musicPlaylistMenu') && !e.target.closest('[onclick*="toggleMusicPlaylist"]')) {
+        menu.classList.add('hidden');
+      }
+    });
 
     function toggleTodoDrawer() {
       document.getElementById('todoChecklistPanel').scrollIntoView({ behavior: 'smooth' });
@@ -2297,6 +2394,7 @@
       renderEnergyUI();
       renderChecklist();
       renderWidgets();
+      renderMusicWidget();
       updateUndoButtonUI();
     }
 
@@ -2325,6 +2423,10 @@
     window.openTaskModal = openTaskModal;
     window.closeTaskModal = closeTaskModal;
     window.toggleMusic = toggleMusic;
+    window.selectSong = selectSong;
+    window.nextSong = nextSong;
+    window.prevSong = prevSong;
+    window.toggleMusicPlaylist = toggleMusicPlaylist;
     window.shiftTimeBy = shiftTimeBy;
     window.syncWithSystemClock = syncWithSystemClock;
     window.triggerOverslept = triggerOverslept;
@@ -2381,6 +2483,11 @@
 
     setInterval(() => {
       updateLiveHeaderClock();
+      if (state.musicPlaying) {
+        state.musicProgressPct = ((state.musicProgressPct || 0) + 2) % 100;
+        const barEl = document.getElementById('musicProgressBar');
+        if (barEl) barEl.style.width = `${Math.max(5, state.musicProgressPct)}%`;
+      }
       if (!state.manualTimeOverride && !draggingNeedle) {
         const liveMin = getLaptopMinutes();
         if (liveMin !== state.currentTimeMin) {
