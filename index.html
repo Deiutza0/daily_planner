@@ -184,6 +184,18 @@
       filter: brightness(1.15);
     }
 
+    /* Mobile Touch & Scrollbar Polish */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    button, input, select {
+      -webkit-tap-highlight-color: transparent;
+    }
+
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -197,57 +209,57 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-white/20 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-white/20 selection:text-white pb-6 sm:pb-0">
 
   <!-- MAIN CONTENT AREA -->
-  <main class="w-full flex-1 min-w-0 px-4 sm:px-8 py-6 max-w-[1320px] mx-auto space-y-5">
+  <main class="w-full flex-1 min-w-0 px-3 sm:px-8 py-4 sm:py-6 max-w-[1320px] mx-auto space-y-4 sm:space-y-5">
 
     <!-- TOP HEADER ROW -->
-    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="flex items-center gap-4">
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
+      <div class="flex items-start sm:items-center gap-3 sm:gap-4">
         <!-- Brand Logo Pill -->
-        <div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl theme-surface-pill border shadow-sm">
+        <div class="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-2 rounded-2xl theme-surface-pill border shadow-sm shrink-0">
           <div id="brandLogoCircle" class="w-7 h-7 rounded-full flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, hsl(var(--accent-h), var(--accent-s), 80%), hsl(calc(var(--accent-h) + 25), var(--accent-s), 78%)); color: hsl(var(--theme-h), 50%, 12%);">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
             </svg>
           </div>
-          <div class="leading-none pr-1">
-            <span class="font-serif font-semibold text-[14px] block">daily-planner</span>
+          <div class="leading-none pr-0.5 sm:pr-1">
+            <span id="brandLogoText" class="font-serif font-semibold text-[13px] sm:text-[14px] block">guest-planner</span>
           </div>
         </div>
 
-        <div>
-          <p class="text-[11px] theme-muted-text mb-0.5 flex items-center gap-2">
+        <div class="min-w-0 flex-1">
+          <p class="text-[11px] theme-muted-text mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span id="liveDateDisplay">Loading date...</span>
             <span id="liveClockDisplay" class="theme-accent-text font-medium"></span>
             <span id="autoSaveBadge" class="text-[10px] theme-accent-text opacity-80">• Saved locally</span>
           </p>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="font-serif text-2xl sm:text-[28px] font-semibold tracking-tight flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <h1 class="font-serif text-xl sm:text-[28px] font-semibold tracking-tight flex items-center gap-1.5 sm:gap-2">
               <span id="greetingText">Good morning</span>
-              <span id="greetingEmoji" class="text-xl">☀️</span>
+              <span id="greetingEmoji" class="text-lg sm:text-xl">☀️</span>
             </h1>
             <!-- Subtle Energy Status Pill -->
-            <button onclick="toggleEnergyDrawer()" class="px-2.5 py-1 rounded-full theme-btn-subtle border border-white/10 text-[11px] flex items-center gap-1.5 transition">
+            <button onclick="toggleEnergyDrawer()" class="px-2.5 py-1.5 sm:py-1 rounded-full theme-btn-subtle border border-white/10 text-[11px] flex items-center gap-1.5 transition">
               <span>⚡</span>
               <span id="topEnergyPillText">Energy 65% • Steady</span>
             </button>
             <!-- Color Theme Studio Toggle Pill -->
-            <button onclick="toggleThemeDrawer()" class="px-2.5 py-1 rounded-full theme-btn-subtle border border-white/10 text-[11px] flex items-center gap-1.5 transition" title="Schimbă paleta de culori sau glisează pe harta de culori">
+            <button onclick="toggleThemeDrawer()" class="px-2.5 py-1.5 sm:py-1 rounded-full theme-btn-subtle border border-white/10 text-[11px] flex items-center gap-1.5 transition" title="Schimbă paleta de culori sau glisează pe harta de culori">
               <span id="topThemeSwatchDot" class="w-2.5 h-2.5 rounded-full border border-white/60 inline-block" style="background-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));"></span>
               <span id="topThemeLabel">Dusty Rose</span>
             </button>
             <!-- Profile / Multi-User Switcher Pill -->
             <div class="relative">
-              <button type="button" onclick="toggleProfileMenu()" class="px-2.5 py-1 rounded-full theme-btn-subtle border border-white/10 text-[11px] flex items-center gap-1.5 transition" title="Schimbă profilul sau adaugă un utilizator nou">
+              <button type="button" onclick="toggleProfileMenu()" class="px-2.5 py-1.5 sm:py-1 rounded-full theme-btn-subtle border border-white/10 text-[11px] flex items-center gap-1.5 transition" title="Schimbă profilul sau adaugă un utilizator nou">
                 <span id="activeUserAvatar" class="w-4 h-4 rounded-full theme-accent-btn text-[9px] font-bold flex items-center justify-center">G</span>
-                <span id="activeUserNameLabel" class="font-medium max-w-[95px] truncate">Guest</span>
+                <span id="activeUserNameLabel" class="font-medium max-w-[90px] sm:max-w-[95px] truncate">Guest</span>
                 <span class="opacity-70 text-[9px]">▾</span>
               </button>
 
               <!-- Profile Switcher Dropdown -->
-              <div id="profileMenuPopover" class="hidden absolute left-0 top-full mt-2 w-64 melodie-card rounded-2xl p-3 z-50 border border-white/15 shadow-2xl space-y-2.5">
+              <div id="profileMenuPopover" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:left-0 top-24 sm:top-full sm:mt-2 sm:w-64 melodie-card rounded-2xl p-3.5 sm:p-3 z-50 border border-white/15 shadow-2xl space-y-2.5">
                 <div class="flex items-center justify-between text-[10px] uppercase tracking-wider theme-muted-text px-1">
                   <span>Profiles (saved locally)</span>
                   <span id="profileCountBadge">1</span>
@@ -264,9 +276,9 @@
                     maxlength="24"
                     required
                     placeholder="Nume profil nou..."
-                    class="w-full theme-modal-input text-xs text-white rounded-full px-3 py-1.5 border focus:outline-none"
+                    class="w-full theme-modal-input text-xs text-white rounded-full px-3 py-2 sm:py-1.5 border focus:outline-none"
                   />
-                  <button type="submit" class="px-3 py-1.5 rounded-full theme-accent-btn text-xs font-semibold shrink-0 transition">
+                  <button type="submit" class="px-3.5 py-2 sm:py-1.5 rounded-full theme-accent-btn text-xs font-semibold shrink-0 transition">
                     + Join
                   </button>
                 </form>
@@ -277,7 +289,7 @@
       </div>
 
       <!-- Right Side: Natural Language Input Pill + Music Card -->
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
         <form id="quickAddForm" class="relative flex items-center w-full sm:w-80">
           <input
             id="quickAddInput"
@@ -285,35 +297,37 @@
             readonly
             onclick="openTaskModalFromBar()"
             placeholder="Type it like a text: dentist tue 4pm"
-            class="w-full theme-surface-pill cursor-pointer text-xs placeholder:opacity-65 rounded-full pl-4 pr-16 py-2.5 border focus:outline-none transition"
+            class="w-full theme-surface-pill cursor-pointer text-xs placeholder:opacity-65 rounded-full pl-4 pr-16 py-3 sm:py-2.5 border focus:outline-none transition"
           />
-          <button type="button" onclick="openTaskModalFromBar()" class="absolute right-1.5 px-3.5 py-1 rounded-full theme-btn text-xs font-medium transition">
+          <button type="button" onclick="openTaskModalFromBar()" class="absolute right-1.5 px-4 sm:px-3.5 py-1.5 sm:py-1 rounded-full theme-btn text-xs font-medium transition">
             Add
           </button>
         </form>
 
         <!-- Music Mini-Player Widget -->
-        <div class="relative flex items-center gap-2.5 theme-surface-pill px-3 py-1.5 rounded-2xl border">
-          <div id="musicCoverIcon" class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs shadow shrink-0" style="background: linear-gradient(135deg, hsl(var(--theme-h), 55%, 45%), hsl(calc(var(--accent-h) + 18), 72%, 68%));">
-            🌙
-          </div>
-          <div class="pr-1 min-w-0">
-            <button type="button" onclick="toggleMusicPlaylist()" title="Click to choose song" class="text-left block w-full hover:opacity-85 transition">
-              <p id="musicTrackTitle" class="text-[11px] font-medium leading-tight truncate max-w-[165px]">Sleep Token • Take Me Back to Eden</p>
-            </button>
-            <div class="flex items-center gap-1.5 text-[10px] theme-muted-text mt-0.5">
-              <button type="button" onclick="prevSong()" title="Previous song" class="hover:text-white transition">⏮</button>
-              <button type="button" onclick="toggleMusic()" id="musicPlayIcon" title="Play / Pause" class="hover:text-white transition">⏸</button>
-              <button type="button" onclick="nextSong()" title="Next song" class="hover:text-white transition">⏭</button>
-              <div class="w-14 h-1 bg-black/30 rounded-full overflow-hidden">
-                <div id="musicProgressBar" class="w-1/3 h-full transition-all duration-500" style="background-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));"></div>
+        <div class="relative flex items-center justify-between sm:justify-start gap-2.5 theme-surface-pill px-3 py-2 sm:py-1.5 rounded-2xl border">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div id="musicCoverIcon" class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs shadow shrink-0" style="background: linear-gradient(135deg, hsl(var(--theme-h), 55%, 45%), hsl(calc(var(--accent-h) + 18), 72%, 68%));">
+              🌙
+            </div>
+            <div class="pr-1 min-w-0 flex-1">
+              <button type="button" onclick="toggleMusicPlaylist()" title="Click to choose song" class="text-left block w-full hover:opacity-85 transition">
+                <p id="musicTrackTitle" class="text-[11px] font-medium leading-tight truncate sm:max-w-[165px]">Sleep Token • Take Me Back to Eden</p>
+              </button>
+              <div class="flex items-center gap-2 sm:gap-1.5 text-[11px] sm:text-[10px] theme-muted-text mt-1 sm:mt-0.5">
+                <button type="button" onclick="prevSong()" title="Previous song" class="p-0.5 hover:text-white transition">⏮</button>
+                <button type="button" onclick="toggleMusic()" id="musicPlayIcon" title="Play / Pause" class="p-0.5 hover:text-white transition">⏸</button>
+                <button type="button" onclick="nextSong()" title="Next song" class="p-0.5 hover:text-white transition">⏭</button>
+                <div class="flex-1 sm:w-14 h-1 bg-black/30 rounded-full overflow-hidden">
+                  <div id="musicProgressBar" class="w-1/3 h-full transition-all duration-500" style="background-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));"></div>
+                </div>
+                <button type="button" onclick="toggleMusicPlaylist()" title="Playlist" class="p-0.5 hover:text-white transition ml-0.5">▾</button>
               </div>
-              <button type="button" onclick="toggleMusicPlaylist()" title="Playlist" class="hover:text-white transition ml-0.5">▾</button>
             </div>
           </div>
 
           <!-- Dropdown Song Selector -->
-          <div id="musicPlaylistMenu" class="hidden absolute right-0 top-full mt-2 w-72 melodie-card rounded-2xl p-2 z-50 border border-white/15 shadow-2xl">
+          <div id="musicPlaylistMenu" class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-36 sm:top-full sm:mt-2 sm:w-72 melodie-card rounded-2xl p-2.5 sm:p-2 z-50 border border-white/15 shadow-2xl">
             <div class="px-2.5 py-1 text-[10px] uppercase tracking-wider theme-muted-text flex items-center justify-between">
               <span>Playlist</span>
               <span id="musicPlaylistCount">6 songs</span>
@@ -376,47 +390,49 @@
     </section>
 
     <!-- MAIN CARD 1: "Your day" HORIZONTAL TIMELINE -->
-    <section id="section-home" class="melodie-card rounded-[26px] p-5 sm:p-6">
+    <section id="section-home" class="melodie-card rounded-[24px] sm:rounded-[26px] p-4 sm:p-6">
       <!-- Top Bar Inside "Your day" -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 id="timelineDayHeading" class="font-serif text-lg font-semibold">Your day</h2>
-          <!-- Day Switcher Pills (Mon - Sun) -->
-          <div id="daySelectorBar" class="flex items-center theme-surface-deep rounded-full p-0.5 border">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-3 min-w-0">
+          <div class="flex items-center justify-between sm:justify-start gap-2">
+            <h2 id="timelineDayHeading" class="font-serif text-base sm:text-lg font-semibold truncate">Your day</h2>
+            <span id="nextTaskLabel" class="text-[11px] sm:text-xs theme-muted-text shrink-0">Loading schedule...</span>
+          </div>
+          <!-- Day Switcher Pills (Mon - Sun) — Horizontally scrollable on narrow phones -->
+          <div id="daySelectorBar" class="flex items-center justify-between sm:justify-start theme-surface-deep rounded-full p-0.5 border overflow-x-auto no-scrollbar max-w-full">
             <!-- Populated by JS -->
           </div>
-          <span id="nextTaskLabel" class="text-xs theme-muted-text">Loading schedule...</span>
         </div>
 
-        <!-- Right Toolbar Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- Right Toolbar Buttons (Mobile-friendly wrapping & touch targets) -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <!-- Time Step Arrows + Sync to Laptop Clock -->
-          <div class="hidden sm:flex items-center gap-1 mr-1">
-            <button onclick="shiftTimeBy(-30)" title="Move clock -30m" class="w-7 h-7 rounded-full theme-btn text-xs flex items-center justify-center transition">←</button>
-            <button onclick="syncWithSystemClock(true)" title="Sync with laptop date & time" class="px-2.5 h-7 rounded-full theme-btn theme-accent-text text-[11px] font-medium flex items-center justify-center transition">Now</button>
-            <button onclick="shiftTimeBy(30)" title="Move clock +30m" class="w-7 h-7 rounded-full theme-btn text-xs flex items-center justify-center transition">→</button>
+          <div class="flex items-center gap-1 mr-0.5 sm:mr-1">
+            <button onclick="shiftTimeBy(-30)" title="Move clock -30m" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full theme-btn text-xs flex items-center justify-center transition">←</button>
+            <button onclick="syncWithSystemClock(true)" title="Sync with laptop date & time" class="px-2.5 h-8 sm:h-7 rounded-full theme-btn theme-accent-text text-[11px] font-medium flex items-center justify-center transition">Now</button>
+            <button onclick="shiftTimeBy(30)" title="Move clock +30m" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full theme-btn text-xs flex items-center justify-center transition">→</button>
           </div>
 
           <!-- Signature Accent "I overslept" Pill Button -->
-          <button onclick="triggerOverslept()" class="px-4 py-1.5 rounded-full theme-accent-btn active:scale-95 font-semibold text-xs transition">
+          <button onclick="triggerOverslept()" class="px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full theme-accent-btn active:scale-95 font-semibold text-xs transition">
             I overslept
           </button>
 
-          <button onclick="fitInTodos()" class="px-3.5 py-1.5 rounded-full theme-btn text-xs font-medium transition">
+          <button onclick="fitInTodos()" class="px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-full theme-btn text-xs font-medium transition">
             Fit in my to-dos
           </button>
 
-          <button onclick="rolloverUnfinishedTasks()" title="Mută task-urile ne-fixate neterminate în zilele următoare" class="px-3.5 py-1.5 rounded-full theme-btn text-xs font-medium transition">
+          <button onclick="rolloverUnfinishedTasks()" title="Mută task-urile ne-fixate neterminate în zilele următoare" class="px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-full theme-btn text-xs font-medium transition">
             Roll over
           </button>
 
-          <button onclick="openTimerModal()" class="px-3.5 py-1.5 rounded-full theme-btn text-xs font-medium transition">
+          <button onclick="openTimerModal()" class="px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-full theme-btn text-xs font-medium transition">
             Timer
           </button>
 
           <!-- Small Action Icons on Far Right (Energy + Undo) -->
-          <button onclick="toggleEnergyDrawer()" title="Energy & Week view" class="w-7 h-7 rounded-full theme-btn theme-accent-text text-xs flex items-center justify-center transition">⚡</button>
-          <button id="undoActionBtn" onclick="undoLastAction()" disabled title="Nothing to undo" class="w-7 h-7 rounded-full theme-btn disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition">
+          <button onclick="toggleEnergyDrawer()" title="Energy & Week view" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full theme-btn theme-accent-text text-xs flex items-center justify-center transition">⚡</button>
+          <button id="undoActionBtn" onclick="undoLastAction()" disabled title="Nothing to undo" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full theme-btn disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
@@ -425,9 +441,15 @@
         </div>
       </div>
 
+      <!-- Mobile Swipe Hint -->
+      <div class="sm:hidden flex items-center justify-between text-[10px] theme-muted-text mb-1.5 px-1">
+        <span>↔ Swipe horizontally to browse hours</span>
+        <span>Tap task to check off</span>
+      </div>
+
       <!-- Scrollable Timeline Canvas -->
-      <div class="relative overflow-x-auto pb-1">
-        <div id="timelineWrapper" class="min-w-[880px] relative select-none">
+      <div id="timelineScrollContainer" class="relative overflow-x-auto pb-1 -mx-1 px-1">
+        <div id="timelineWrapper" class="min-w-[780px] sm:min-w-[880px] relative select-none">
           <!-- Hours Axis (08 to 22) -->
           <div id="timelineHoursAxis" class="grid text-[11px] font-medium theme-muted-text pb-2">
             <!-- Populated by JS -->
@@ -535,15 +557,15 @@
     </section>
 
     <!-- BOTTOM 4 SELF-CARE WIDGET CARDS (Water, Mood, Sleep, Little tree) -->
-    <section id="section-selfcare" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <section id="section-selfcare" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
 
       <!-- 1. WATER CARD -->
-      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+      <div class="melodie-card rounded-[24px] sm:rounded-[26px] p-4 sm:p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <h3 class="font-serif text-base font-semibold">Water</h3>
           <div class="flex items-center theme-surface-deep rounded-full p-0.5 text-[11px]">
-            <button id="btnUnitGlasses" onclick="setWaterUnit('glasses')" class="px-2.5 py-0.5 rounded-full theme-btn font-medium transition">Glasses</button>
-            <button id="btnUnitLitres" onclick="setWaterUnit('litres')" class="px-2.5 py-0.5 rounded-full theme-muted-text hover:text-white transition">Litres</button>
+            <button id="btnUnitGlasses" onclick="setWaterUnit('glasses')" class="px-2.5 py-1 sm:py-0.5 rounded-full theme-btn font-medium transition">Glasses</button>
+            <button id="btnUnitLitres" onclick="setWaterUnit('litres')" class="px-2.5 py-1 sm:py-0.5 rounded-full theme-muted-text hover:text-white transition">Litres</button>
           </div>
         </div>
 
@@ -582,21 +604,21 @@
           <p id="waterCountText" class="text-xs font-medium opacity-90 mt-3">4 of 8 glasses</p>
         </div>
 
-        <div class="flex items-center justify-center gap-2">
-          <button onclick="changeWater(-1)" class="w-7 h-7 rounded-full theme-btn-subtle text-xs transition">-</button>
-          <button onclick="changeWater(1)" class="px-4 py-1 rounded-full theme-btn-subtle text-xs font-medium transition">+ glass</button>
+        <div class="flex items-center justify-center gap-2.5 sm:gap-2">
+          <button onclick="changeWater(-1)" class="w-9 h-9 sm:w-7 sm:h-7 rounded-full theme-btn-subtle text-sm sm:text-xs transition">-</button>
+          <button onclick="changeWater(1)" class="px-5 py-2 sm:px-4 sm:py-1 rounded-full theme-btn-subtle text-xs font-medium transition">+ glass</button>
         </div>
       </div>
 
       <!-- 2. MOOD CARD -->
-      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+      <div class="melodie-card rounded-[24px] sm:rounded-[26px] p-4 sm:p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <h3 class="font-serif text-base font-semibold">Mood</h3>
         </div>
 
         <!-- 5 Aesthetic Kawaii Pastel Faces -->
         <div class="flex flex-col items-center my-4">
-          <div class="h-24 flex items-center justify-between w-full gap-1.5 px-0.5">
+          <div class="h-24 flex items-center justify-around sm:justify-between w-full max-w-[290px] sm:max-w-none gap-1.5 px-0.5">
             <!-- Low -->
             <button onclick="setMood('Low')" data-mood="Low" class="mood-btn w-11 h-11 rounded-full bg-gradient-to-b from-[#ffb3cc] to-[#f287ac] text-[#3a1624] shadow-[0_4px_14px_rgba(244,151,182,0.45)] flex items-center justify-center transition hover:scale-110" title="Low">
               <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
@@ -652,11 +674,11 @@
           <p id="moodValueLabel" class="text-xs font-medium opacity-90 mt-3">Good</p>
         </div>
 
-        <div class="h-7"></div>
+        <div class="hidden sm:block h-7"></div>
       </div>
 
       <!-- 3. SLEEP CARD -->
-      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+      <div class="melodie-card rounded-[24px] sm:rounded-[26px] p-4 sm:p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <h3 class="font-serif text-base font-semibold">Sleep</h3>
         </div>
@@ -687,15 +709,15 @@
           </p>
         </div>
 
-        <div class="flex items-center justify-center gap-2">
-          <button onclick="adjustSleepHours(-0.5)" class="w-7 h-7 rounded-full theme-btn-subtle text-xs transition">-</button>
-          <input id="sleepHoursInput" type="number" step="0.5" min="0" max="14" value="9" onchange="setSleepHours(this.value)" aria-label="Hours slept" class="w-16 text-center theme-surface-deep border focus:outline-none rounded-full py-1 text-xs font-semibold" />
-          <button onclick="adjustSleepHours(0.5)" class="w-7 h-7 rounded-full theme-btn-subtle text-xs transition">+</button>
+        <div class="flex items-center justify-center gap-2.5 sm:gap-2">
+          <button onclick="adjustSleepHours(-0.5)" class="w-9 h-9 sm:w-7 sm:h-7 rounded-full theme-btn-subtle text-sm sm:text-xs transition">-</button>
+          <input id="sleepHoursInput" type="number" step="0.5" min="0" max="14" value="9" onchange="setSleepHours(this.value)" aria-label="Hours slept" class="w-16 text-center theme-surface-deep border focus:outline-none rounded-full py-1.5 sm:py-1 text-xs font-semibold" />
+          <button onclick="adjustSleepHours(0.5)" class="w-9 h-9 sm:w-7 sm:h-7 rounded-full theme-btn-subtle text-sm sm:text-xs transition">+</button>
         </div>
       </div>
 
       <!-- 4. LITTLE TREE CARD -->
-      <div class="melodie-card rounded-[26px] p-5 flex flex-col justify-between">
+      <div class="melodie-card rounded-[24px] sm:rounded-[26px] p-4 sm:p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <h3 class="font-serif text-base font-semibold">Little tree</h3>
           <button onclick="toggleTodoDrawer()" class="text-[11px] theme-muted-text hover:text-white transition">Look closer</button>
@@ -740,7 +762,7 @@
     </section>
 
     <!-- COMPACT INTERACTIVE CHECKLIST DRAWER -->
-    <section id="todoChecklistPanel" class="melodie-card rounded-[26px] p-5">
+    <section id="todoChecklistPanel" class="melodie-card rounded-[24px] sm:rounded-[26px] p-4 sm:p-5">
       <div class="flex items-center justify-between mb-3">
         <div>
           <h3 id="checklistDayTitle" class="font-serif text-base font-semibold">Today's to-dos</h3>
@@ -756,21 +778,22 @@
   </main>
 
   <!-- ADD TASK MODAL -->
-  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="melodie-card rounded-[26px] max-w-md w-full p-6 border border-white/10">
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="melodie-card rounded-t-[28px] sm:rounded-[26px] max-w-md w-full p-5 sm:p-6 border border-white/10 max-h-[92vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-serif text-lg font-semibold">New activity</h3>
-        <button onclick="closeTaskModal()" class="theme-muted-text hover:text-white">✕</button>
+        <button onclick="closeTaskModal()" class="w-8 h-8 flex items-center justify-center rounded-full theme-muted-text hover:text-white">✕</button>
       </div>
       <form id="modalTaskForm" class="space-y-3.5">
         <div>
           <label class="block text-xs theme-muted-text mb-1">Title</label>
-          <input id="mTitle" type="text" required placeholder="e.g. Pilates, Project presentation..." class="w-full theme-modal-input text-sm text-white rounded-2xl px-4 py-2.5 border focus:outline-none" />
+          <input id="mTitle" type="text" required placeholder="e.g. Pilates, Project presentation..." class="w-full theme-modal-input text-base sm:text-sm text-white rounded-2xl px-4 py-2.5 border focus:outline-none" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs theme-muted-text mb-1">Must be done by</label>
-            <select id="mDay" class="w-full theme-modal-input text-sm text-white rounded-2xl px-3.5 py-2 border focus:outline-none">
+            <select id="mDay" class="w-full theme-modal-input text-base sm:text-sm text-white rounded-2xl px-3.5 py-2.5 sm:py-2 border focus:outline-none">
               <option value="Mon">Mon</option>
               <option value="Tue">Tue</option>
               <option value="Wed">Wed</option>
@@ -782,26 +805,26 @@
           </div>
           <div>
             <label class="block text-xs theme-muted-text mb-1">Start time</label>
-            <input id="mStart" type="time" value="11:30" required class="w-full theme-modal-input text-sm text-white rounded-2xl px-3.5 py-2 border focus:outline-none" />
+            <input id="mStart" type="time" value="11:30" required class="w-full theme-modal-input text-base sm:text-sm text-white rounded-2xl px-3.5 py-2.5 sm:py-2 border focus:outline-none" />
           </div>
         </div>
         <div>
           <label class="block text-xs theme-muted-text mb-1">Duration (hours & minutes)</label>
           <div class="grid grid-cols-2 gap-3">
             <div class="relative flex items-center">
-              <input id="mDurHours" type="number" min="0" max="14" step="1" value="1" required class="w-full theme-modal-input text-sm text-white rounded-2xl pl-3.5 pr-12 py-2 border focus:outline-none" />
+              <input id="mDurHours" type="number" min="0" max="14" step="1" value="1" required class="w-full theme-modal-input text-base sm:text-sm text-white rounded-2xl pl-3.5 pr-12 py-2.5 sm:py-2 border focus:outline-none" />
               <span class="absolute right-3.5 text-xs theme-muted-text pointer-events-none">hours</span>
             </div>
             <div class="relative flex items-center">
-              <input id="mDurMins" type="number" min="0" max="55" step="5" value="0" required class="w-full theme-modal-input text-sm text-white rounded-2xl pl-3.5 pr-12 py-2 border focus:outline-none" />
+              <input id="mDurMins" type="number" min="0" max="55" step="5" value="0" required class="w-full theme-modal-input text-base sm:text-sm text-white rounded-2xl pl-3.5 pr-12 py-2.5 sm:py-2 border focus:outline-none" />
               <span class="absolute right-3.5 text-xs theme-muted-text pointer-events-none">min</span>
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs theme-muted-text mb-1">Importance level (1–5)</label>
-            <select id="mImportance" class="w-full theme-modal-input text-sm text-white rounded-2xl px-3.5 py-2 border focus:outline-none">
+            <select id="mImportance" class="w-full theme-modal-input text-base sm:text-sm text-white rounded-2xl px-3.5 py-2.5 sm:py-2 border focus:outline-none">
               <option value="5">🔥 5 — Critical (Top priority)</option>
               <option value="4">🌸 4 — High</option>
               <option value="3" selected>✨ 3 — Medium</option>
@@ -811,15 +834,15 @@
           </div>
           <div>
             <label class="block text-xs theme-muted-text mb-1">Anchor type</label>
-            <select id="mFixed" class="w-full theme-modal-input text-sm text-white rounded-2xl px-3.5 py-2 border focus:outline-none">
+            <select id="mFixed" class="w-full theme-modal-input text-base sm:text-sm text-white rounded-2xl px-3.5 py-2.5 sm:py-2 border focus:outline-none">
               <option value="false" selected>Flexible (moves before deadline)</option>
               <option value="true">🔒 Fixed anchor (exact day & time)</option>
             </select>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-full theme-btn text-xs">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-full theme-accent-btn font-semibold text-xs">Add to planner</button>
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2.5 sm:py-2 rounded-full theme-btn text-xs">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 sm:py-2 rounded-full theme-accent-btn font-semibold text-xs">Add to planner</button>
         </div>
       </form>
     </div>
@@ -1424,13 +1447,16 @@
 
     function renderProfileUI() {
       const active = getActiveUser();
+      const brandEl = document.getElementById('brandLogoText');
       const nameEl = document.getElementById('activeUserNameLabel');
       const avatarEl = document.getElementById('activeUserAvatar');
       const countEl = document.getElementById('profileCountBadge');
       const listEl = document.getElementById('profileUsersList');
 
-      if (nameEl) nameEl.textContent = active.name;
-      if (avatarEl) avatarEl.textContent = (active.name || 'G').trim().charAt(0).toUpperCase();
+      const displayName = (active.name || 'Guest').trim();
+      if (brandEl) brandEl.textContent = `${displayName.toLowerCase()}-planner`;
+      if (nameEl) nameEl.textContent = displayName;
+      if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
       if (countEl) countEl.textContent = `${usersRegistry.users.length}`;
 
       if (listEl) {
@@ -2098,13 +2124,80 @@
       bubbleDrag = {
         id,
         startX: e.clientX,
+        startY: e.clientY,
         origStart: t.startMin,
         width: rect.width,
         moved: false,
+        isTouch: e.pointerType === 'touch',
+        holdReady: e.pointerType !== 'touch',
         snapshot: cloneStateSnapshot(state)
       };
+      if (bubbleDrag.isTouch) {
+        bubbleDrag.holdTimer = setTimeout(() => {
+          if (bubbleDrag) {
+            bubbleDrag.holdReady = true;
+            const scroller = document.getElementById('timelineScrollContainer');
+            if (scroller) scroller.style.overflowX = 'hidden';
+          }
+        }, 220);
+      }
       window.addEventListener('pointermove', onBubbleMove);
       window.addEventListener('pointerup', onBubbleUp);
+      window.addEventListener('pointercancel', onBubbleUp);
+    }
+
+    function onBubbleMove(e) {
+      if (!bubbleDrag) return;
+      const dx = e.clientX - bubbleDrag.startX;
+      const dy = e.clientY - bubbleDrag.startY;
+      // On mobile touch, if user swipes before long-press activates, let the timeline scroll naturally
+      if (bubbleDrag.isTouch && !bubbleDrag.holdReady) {
+        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+          clearTimeout(bubbleDrag.holdTimer);
+          bubbleDrag = null;
+          window.removeEventListener('pointermove', onBubbleMove);
+          window.removeEventListener('pointerup', onBubbleUp);
+          window.removeEventListener('pointercancel', onBubbleUp);
+        }
+        return;
+      }
+      if (Math.abs(dx) > 4) bubbleDrag.moved = true;
+      const deltaMin = Math.round(((dx / bubbleDrag.width) * TL_SPAN) / 10) * 10;
+      const t = state.tasks.find(x => x.id === bubbleDrag.id);
+      if (t) {
+        t.startMin = Math.max(TL_START, Math.min(TL_END - t.duration, bubbleDrag.origStart + deltaMin));
+        renderTimeline();
+        renderChecklist();
+      }
+    }
+
+    function onBubbleUp() {
+      if (bubbleDrag) {
+        clearTimeout(bubbleDrag.holdTimer);
+        const scroller = document.getElementById('timelineScrollContainer');
+        if (scroller) scroller.style.overflowX = 'auto';
+      }
+      if (bubbleDrag && !bubbleDrag.moved) {
+        toggleComplete(bubbleDrag.id);
+      } else if (bubbleDrag && bubbleDrag.moved) {
+        undoStack.push(bubbleDrag.snapshot);
+        if (undoStack.length > MAX_UNDO_HISTORY) undoStack.shift();
+        updateUndoButtonUI();
+        saveState();
+      }
+      bubbleDrag = null;
+      window.removeEventListener('pointermove', onBubbleMove);
+      window.removeEventListener('pointerup', onBubbleUp);
+      window.removeEventListener('pointercancel', onBubbleUp);
+    }
+
+    function scrollTimelineToCurrentTime() {
+      const scroller = document.getElementById('timelineScrollContainer');
+      const wrapper = document.getElementById('timelineWrapper');
+      if (!scroller || !wrapper) return;
+      const pct = Math.max(0, Math.min(1, (state.currentTimeMin - TL_START) / TL_SPAN));
+      const targetX = wrapper.scrollWidth * pct - scroller.clientWidth * 0.35;
+      scroller.scrollTo({ left: Math.max(0, targetX), behavior: 'smooth' });
     }
 
     function onBubbleMove(e) {
@@ -2717,6 +2810,7 @@
     } else {
       reorganizeSchedule();
     }
+    setTimeout(scrollTimelineToCurrentTime, 80);
 
     setInterval(() => {
       updateLiveHeaderClock();
