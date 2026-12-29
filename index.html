@@ -238,6 +238,40 @@
               <span id="topThemeSwatchDot" class="w-2.5 h-2.5 rounded-full border border-white/60 inline-block" style="background-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));"></span>
               <span id="topThemeLabel">Dusty Rose</span>
             </button>
+            <!-- Profile / Multi-User Switcher Pill -->
+            <div class="relative">
+              <button type="button" onclick="toggleProfileMenu()" class="px-2.5 py-1 rounded-full theme-btn-subtle border border-white/10 text-[11px] flex items-center gap-1.5 transition" title="Schimbă profilul sau adaugă un utilizator nou">
+                <span id="activeUserAvatar" class="w-4 h-4 rounded-full theme-accent-btn text-[9px] font-bold flex items-center justify-center">G</span>
+                <span id="activeUserNameLabel" class="font-medium max-w-[95px] truncate">Guest</span>
+                <span class="opacity-70 text-[9px]">▾</span>
+              </button>
+
+              <!-- Profile Switcher Dropdown -->
+              <div id="profileMenuPopover" class="hidden absolute left-0 top-full mt-2 w-64 melodie-card rounded-2xl p-3 z-50 border border-white/15 shadow-2xl space-y-2.5">
+                <div class="flex items-center justify-between text-[10px] uppercase tracking-wider theme-muted-text px-1">
+                  <span>Profiles (saved locally)</span>
+                  <span id="profileCountBadge">1</span>
+                </div>
+
+                <div id="profileUsersList" class="space-y-1 max-h-44 overflow-y-auto">
+                  <!-- Populated by JS -->
+                </div>
+
+                <form onsubmit="handleCreateUserProfile(event)" class="pt-2 border-t border-white/10 flex items-center gap-1.5">
+                  <input
+                    id="newProfileNameInput"
+                    type="text"
+                    maxlength="24"
+                    required
+                    placeholder="Nume profil nou..."
+                    class="w-full theme-modal-input text-xs text-white rounded-full px-3 py-1.5 border focus:outline-none"
+                  />
+                  <button type="submit" class="px-3 py-1.5 rounded-full theme-accent-btn text-xs font-semibold shrink-0 transition">
+                    + Join
+                  </button>
+                </form>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -953,7 +987,9 @@
     // =========================================================================
     // LAPTOP DATE & TIME HELPERS + TASKS & PERSISTENT STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'daily_planner_persistent_v2';
+    const USERS_INDEX_KEY = 'daily_planner_users_index_v1';
+    const STORAGE_KEY_PREFIX = 'daily_planner_profile_v1_';
+    const LEGACY_STORAGE_KEY = 'daily_planner_persistent_v2';
     const LEGACY_KEYS = ['daily_planner_multiday_v1', 'melodie_plan_state_v1'];
     const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const JS_DAY_TO_CODE = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -1197,18 +1233,63 @@
       };
     }
 
-    let state = loadState();
+    function slugifyUserId(name) {
+      const clean = String(name || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      return clean || 'guest';
+    }
 
-    function loadState() {
+    function loadUsersRegistry() {
+      try {
+        const raw = localStorage.getItem(USERS_INDEX_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        activeUserId: 'guest',
+        users: [{ id: 'guest', name: 'Guest' }]
+      };
+    }
+
+    let usersRegistry = loadUsersRegistry();
+
+    function saveUsersRegistry() {
+      try {
+        localStorage.setItem(USERS_INDEX_KEY, JSON.stringify(usersRegistry));
+      } catch (e) {}
+    }
+
+    function getProfileStorageKey(userId) {
+      return `${STORAGE_KEY_PREFIX}${userId || 'guest'}`;
+    }
+
+    function getActiveUser() {
+      return usersRegistry.users.find(u => u.id === usersRegistry.activeUserId) || usersRegistry.users[0] || { id: 'guest', name: 'Guest' };
+    }
+
+    function loadStateForUser(userId) {
       const freshDefault = getDefaultState();
       try {
-        let raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          for (const oldKey of LEGACY_KEYS) {
-            const legacy = localStorage.getItem(oldKey);
-            if (legacy) {
-              raw = legacy;
-              break;
+        const profileKey = getProfileStorageKey(userId);
+        let raw = localStorage.getItem(profileKey);
+        if (!raw && userId === 'guest') {
+          raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (!raw) {
+            for (const oldKey of LEGACY_KEYS) {
+              const legacy = localStorage.getItem(oldKey);
+              if (legacy) {
+                raw = legacy;
+                break;
+              }
             }
           }
         }
@@ -1230,6 +1311,151 @@
       return freshDefault;
     }
 
+    let state = loadStateForUser(usersRegistry.activeUserId);
+
+    function toggleProfileMenu() {
+      const menu = document.getElementById('profileMenuPopover');
+      if (!menu) return;
+      menu.classList.toggle('hidden');
+      renderProfileUI();
+      if (!menu.classList.contains('hidden')) {
+        setTimeout(() => {
+          const inp = document.getElementById('newProfileNameInput');
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    function switchUserProfile(userId) {
+      if (!userId || userId === usersRegistry.activeUserId) {
+        const menu = document.getElementById('profileMenuPopover');
+        if (menu) menu.classList.add('hidden');
+        return;
+      }
+      saveState();
+      usersRegistry.activeUserId = userId;
+      saveUsersRegistry();
+
+      undoStack.length = 0;
+      updateUndoButtonUI();
+
+      state = loadStateForUser(userId);
+      applyThemeVariables(state.themeHue ?? 335, state.themeSat ?? 42, state.themeLShift ?? 0, state.themePreset ?? null);
+
+      if (state.hasSavedData) {
+        if (autoCarryOverPastUnfinished()) {
+          reorganizeSchedule();
+        } else {
+          renderAll();
+        }
+      } else {
+        reorganizeSchedule();
+      }
+
+      const menu = document.getElementById('profileMenuPopover');
+      if (menu) menu.classList.add('hidden');
+      const user = getActiveUser();
+      const caption = document.getElementById('timelineStatusCaption');
+      if (caption) caption.textContent = `Switched to ${user.name}'s planner.`;
+    }
+
+    function handleCreateUserProfile(event) {
+      event.preventDefault();
+      const input = document.getElementById('newProfileNameInput');
+      if (!input) return;
+      const rawName = input.value.trim();
+      if (!rawName) return;
+
+      const existingByName = usersRegistry.users.find(u => u.name.toLowerCase() === rawName.toLowerCase());
+      if (existingByName) {
+        input.value = '';
+        switchUserProfile(existingByName.id);
+        return;
+      }
+
+      let baseId = slugifyUserId(rawName);
+      let uniqueId = baseId;
+      let suffix = 2;
+      while (usersRegistry.users.some(u => u.id === uniqueId)) {
+        uniqueId = `${baseId}_${suffix++}`;
+      }
+
+      saveState();
+      usersRegistry.users.push({ id: uniqueId, name: rawName });
+      usersRegistry.activeUserId = uniqueId;
+      saveUsersRegistry();
+
+      input.value = '';
+      undoStack.length = 0;
+      updateUndoButtonUI();
+
+      state = getDefaultState();
+      applyThemeVariables(state.themeHue, state.themeSat, state.themeLShift, state.themePreset);
+      reorganizeSchedule();
+
+      const menu = document.getElementById('profileMenuPopover');
+      if (menu) menu.classList.add('hidden');
+      const caption = document.getElementById('timelineStatusCaption');
+      if (caption) caption.textContent = `Welcome, ${rawName}! Created your personal planner.`;
+    }
+
+    function deleteUserProfile(userId, event) {
+      if (event) event.stopPropagation();
+      if (usersRegistry.users.length <= 1) return;
+      usersRegistry.users = usersRegistry.users.filter(u => u.id !== userId);
+      try {
+        localStorage.removeItem(getProfileStorageKey(userId));
+      } catch (e) {}
+
+      if (usersRegistry.activeUserId === userId) {
+        const nextUser = usersRegistry.users[0];
+        usersRegistry.activeUserId = nextUser.id;
+        saveUsersRegistry();
+        undoStack.length = 0;
+        updateUndoButtonUI();
+        state = loadStateForUser(nextUser.id);
+        applyThemeVariables(state.themeHue ?? 335, state.themeSat ?? 42, state.themeLShift ?? 0, state.themePreset ?? null);
+        renderAll();
+      } else {
+        saveUsersRegistry();
+        renderProfileUI();
+      }
+    }
+
+    function renderProfileUI() {
+      const active = getActiveUser();
+      const nameEl = document.getElementById('activeUserNameLabel');
+      const avatarEl = document.getElementById('activeUserAvatar');
+      const countEl = document.getElementById('profileCountBadge');
+      const listEl = document.getElementById('profileUsersList');
+
+      if (nameEl) nameEl.textContent = active.name;
+      if (avatarEl) avatarEl.textContent = (active.name || 'G').trim().charAt(0).toUpperCase();
+      if (countEl) countEl.textContent = `${usersRegistry.users.length}`;
+
+      if (listEl) {
+        listEl.innerHTML = usersRegistry.users.map(u => {
+          const isCurrent = u.id === active.id;
+          const initial = (u.name || 'G').trim().charAt(0).toUpperCase();
+          return `
+            <div
+              onclick="switchUserProfile('${u.id}')"
+              class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 cursor-pointer transition ${isCurrent ? 'theme-accent-btn font-semibold' : 'hover:bg-white/10'}"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-full ${isCurrent ? 'bg-black/20' : 'theme-btn'} text-[10px] font-bold flex items-center justify-center shrink-0">${initial}</span>
+                <span class="text-xs truncate">${u.name}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isCurrent ? '<span class="text-[10px]">✓</span>' : ''}
+                ${usersRegistry.users.length > 1 ? `<button type="button" onclick="deleteUserProfile('${u.id}', event)" title="Șterge profilul" class="text-[10px] opacity-65 hover:opacity-100 px-1">✕</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     function syncWithSystemClock(jumpToToday = false) {
       const now = new Date();
       updateLiveHeaderClock();
@@ -1245,13 +1471,15 @@
     function saveState() {
       try {
         state.hasSavedData = true;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const active = getActiveUser();
+        localStorage.setItem(getProfileStorageKey(active.id), JSON.stringify(state));
+        saveUsersRegistry();
         const badge = document.getElementById('autoSaveBadge');
         if (badge) {
           const now = new Date();
           const hh = String(now.getHours()).padStart(2, '0');
           const mm = String(now.getMinutes()).padStart(2, '0');
-          badge.textContent = `• Saved ${hh}:${mm}`;
+          badge.textContent = `• Saved (${active.name}) ${hh}:${mm}`;
         }
       } catch (e) {}
     }
@@ -2379,6 +2607,10 @@
       if (menu && !menu.classList.contains('hidden') && !e.target.closest('#musicPlaylistMenu') && !e.target.closest('[onclick*="toggleMusicPlaylist"]')) {
         menu.classList.add('hidden');
       }
+      const profileMenu = document.getElementById('profileMenuPopover');
+      if (profileMenu && !profileMenu.classList.contains('hidden') && !e.target.closest('#profileMenuPopover') && !e.target.closest('[onclick*="toggleProfileMenu"]')) {
+        profileMenu.classList.add('hidden');
+      }
     });
 
     function toggleTodoDrawer() {
@@ -2390,6 +2622,7 @@
     // =========================================================================
     function renderAll() {
       updateLiveHeaderClock();
+      renderProfileUI();
       renderTimeline();
       renderEnergyUI();
       renderChecklist();
@@ -2408,6 +2641,10 @@
     satSliderEl.addEventListener('change', () => { themeDragCaptured = false; });
     satSliderEl.addEventListener('pointerup', () => { themeDragCaptured = false; });
 
+    window.toggleProfileMenu = toggleProfileMenu;
+    window.switchUserProfile = switchUserProfile;
+    window.handleCreateUserProfile = handleCreateUserProfile;
+    window.deleteUserProfile = deleteUserProfile;
     window.toggleThemeDrawer = toggleThemeDrawer;
     window.selectThemePreset = selectThemePreset;
     window.openTimerModal = openTimerModal;
