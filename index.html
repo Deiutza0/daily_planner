@@ -111,7 +111,8 @@
 
         <div>
           <p class="text-[11px] text-[#c998ad] mb-0.5 flex items-center gap-2">
-            <span>Monday, 28 December</span>
+            <span id="liveDateDisplay">Loading date...</span>
+            <span id="liveClockDisplay" class="text-[#f5a9c7] font-medium"></span>
             <span id="autoSaveBadge" class="text-[10px] text-[#f5a9c7]/80">• Saved locally</span>
           </p>
           <div class="flex flex-wrap items-center gap-3">
@@ -167,19 +168,20 @@
       <!-- Top Bar Inside "Your day" -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex flex-wrap items-center gap-3">
-          <h2 id="timelineDayHeading" class="font-serif text-lg font-semibold text-[#fdf2f6]">Your day • Mon</h2>
+          <h2 id="timelineDayHeading" class="font-serif text-lg font-semibold text-[#fdf2f6]">Your day</h2>
           <!-- Day Switcher Pills (Mon - Sun) -->
           <div id="daySelectorBar" class="flex items-center bg-[#321923] rounded-full p-0.5 border border-pink-200/[0.08]">
             <!-- Populated by JS -->
           </div>
-          <span id="nextTaskLabel" class="text-xs text-[#c998ad]">Gym in 1 hr 30 min</span>
+          <span id="nextTaskLabel" class="text-xs text-[#c998ad]">Loading schedule...</span>
         </div>
 
         <!-- Right Toolbar Buttons -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Time Step Arrows -->
+          <!-- Time Step Arrows + Sync to Laptop Clock -->
           <div class="hidden sm:flex items-center gap-1 mr-1">
             <button onclick="shiftTimeBy(-30)" title="Move clock -30m" class="w-7 h-7 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#edd0dd] text-xs flex items-center justify-center transition">←</button>
+            <button onclick="syncWithSystemClock(true)" title="Sync with laptop date & time" class="px-2.5 h-7 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#f5a9c7] text-[11px] font-medium flex items-center justify-center transition">Now</button>
             <button onclick="shiftTimeBy(30)" title="Move clock +30m" class="w-7 h-7 rounded-full bg-[#522b3b] hover:bg-[#643549] text-[#edd0dd] text-xs flex items-center justify-center transition">→</button>
           </div>
 
@@ -250,7 +252,7 @@
       <!-- Bottom Status Caption -->
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#cca0b3]">
         <p id="timelineStatusCaption">
-          Gym session until 09:30. Then Study session at 10:00.
+          Synced with your laptop clock.
         </p>
         <div id="restoreTomorrowContainer" class="hidden">
           <button onclick="restoreAllTasksToday()" class="text-[11px] text-[#f7a8c8] hover:underline font-medium">
@@ -540,7 +542,7 @@
     <section id="todoChecklistPanel" class="melodie-card rounded-[26px] p-5">
       <div class="flex items-center justify-between mb-3">
         <div>
-          <h3 id="checklistDayTitle" class="font-serif text-base font-semibold text-[#fdf2f6]">Monday's to-dos</h3>
+          <h3 id="checklistDayTitle" class="font-serif text-base font-semibold text-[#fdf2f6]">Today's to-dos</h3>
           <p class="text-[11px] text-[#c290a5]">Click a circle to complete a task, or click 🔒 to anchor an event. Tasks auto-schedule on or before their deadline.</p>
         </div>
         <span id="checklistProgressText" class="text-xs font-semibold text-[#f5a9c7]">0 / 8 done</span>
@@ -568,13 +570,13 @@
           <div>
             <label class="block text-xs text-[#c7abc4] mb-1">Must be done by</label>
             <select id="mDay" class="w-full bg-[#181018] text-sm text-white rounded-2xl px-3 py-2 border border-white/10 focus:border-[#f1a7c8] focus:outline-none">
-              <option value="Mon" selected>Mon (Today)</option>
-              <option value="Tue">Tue (Max)</option>
-              <option value="Wed">Wed (Max)</option>
-              <option value="Thu">Thu (Max)</option>
-              <option value="Fri">Fri (Max)</option>
-              <option value="Sat">Sat (Max)</option>
-              <option value="Sun">Sun (Max)</option>
+              <option value="Mon">Mon</option>
+              <option value="Tue">Tue</option>
+              <option value="Wed">Wed</option>
+              <option value="Thu">Thu</option>
+              <option value="Fri">Fri</option>
+              <option value="Sat">Sat</option>
+              <option value="Sun">Sun</option>
             </select>
           </div>
           <div>
@@ -633,11 +635,12 @@
 
   <script>
     // =========================================================================
-    // TASKS & TIMESTAMPS + MULTI-DAY DEADLINES + PERSISTENT STORAGE
+    // LAPTOP DATE & TIME HELPERS + TASKS & PERSISTENT STORAGE
     // =========================================================================
     const STORAGE_KEY = 'daily_planner_persistent_v2';
     const LEGACY_KEYS = ['daily_planner_multiday_v1', 'melodie_plan_state_v1'];
     const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const JS_DAY_TO_CODE = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const DAY_FULL_NAMES = {
       Mon: 'Monday',
       Tue: 'Tuesday',
@@ -647,178 +650,217 @@
       Sat: 'Saturday',
       Sun: 'Sunday'
     };
-
-    const INITIAL_TASKS = [
-      {
-        id: 'gym',
-        title: 'Gym',
-        icon: '🏃‍♀️',
-        preferredDay: 'Mon',
-        deadlineDay: 'Wed',
-        assignedDay: 'Mon',
-        startMin: 8 * 60 + 30,  // 08:30
-        duration: 60,           // 08:30 to 09:30
-        origDuration: 60,
-        priority: 'high',
-        isFixed: false,
-        completed: false,
-        color: 'blue'
-      },
-      {
-        id: 'study',
-        title: 'Study session',
-        icon: '📚',
-        preferredDay: 'Mon',
-        deadlineDay: 'Tue',
-        assignedDay: 'Mon',
-        startMin: 10 * 60,      // 10:00
-        duration: 90,           // 10:00 to 11:30
-        origDuration: 90,
-        priority: 'essential',
-        isFixed: false,
-        completed: false,
-        color: 'purple'
-      },
-      {
-        id: 'laundry',
-        title: 'Laundry',
-        icon: '🧺',
-        preferredDay: 'Mon',
-        deadlineDay: 'Thu',
-        assignedDay: 'Mon',
-        startMin: 11 * 60 + 45, // 11:45
-        duration: 30,           // 11:45 to 12:15
-        origDuration: 30,
-        priority: 'normal',
-        isFixed: false,
-        completed: false,
-        color: 'teal'
-      },
-      {
-        id: 'lunch',
-        title: 'Lunch with Maya',
-        icon: '🥗',
-        preferredDay: 'Mon',
-        deadlineDay: 'Mon',
-        assignedDay: 'Mon',
-        startMin: 13 * 60,      // 13:00
-        duration: 60,           // 13:00 to 14:00 (Fixed anchor!)
-        origDuration: 60,
-        priority: 'essential',
-        isFixed: true,
-        completed: false,
-        color: 'peach'
-      },
-      {
-        id: 'essay',
-        title: 'Essay',
-        icon: '✍️',
-        preferredDay: 'Mon',
-        deadlineDay: 'Wed',
-        assignedDay: 'Mon',
-        startMin: 14 * 60 + 30, // 14:30
-        duration: 90,           // 14:30 to 16:00
-        origDuration: 90,
-        priority: 'essential',
-        isFixed: false,
-        completed: false,
-        color: 'amber'
-      },
-      {
-        id: 'clean',
-        title: 'Clean my room',
-        icon: '🧹',
-        preferredDay: 'Mon',
-        deadlineDay: 'Fri',
-        assignedDay: 'Mon',
-        startMin: 16 * 60 + 30, // 16:30
-        duration: 45,           // 16:30 to 17:15
-        origDuration: 45,
-        priority: 'high',
-        isFixed: false,
-        completed: false,
-        color: 'rose'
-      },
-      {
-        id: 'reading',
-        title: 'Reading',
-        icon: '📖',
-        preferredDay: 'Mon',
-        deadlineDay: 'Sat',
-        assignedDay: 'Mon',
-        startMin: 18 * 60,      // 18:00
-        duration: 45,           // 18:00 to 18:45
-        origDuration: 45,
-        priority: 'normal',
-        isFixed: false,
-        completed: false,
-        color: 'pink'
-      },
-      {
-        id: 'movie',
-        title: 'Movie night',
-        icon: '🎬',
-        preferredDay: 'Mon',
-        deadlineDay: 'Mon',
-        assignedDay: 'Mon',
-        startMin: 20 * 60,      // 20:00
-        duration: 90,           // 20:00 to 21:30 (Fixed anchor!)
-        origDuration: 90,
-        priority: 'normal',
-        isFixed: true,
-        completed: false,
-        color: 'berry'
-      },
-      {
-        id: 'tue_dentist',
-        title: 'Dentist',
-        icon: '🦷',
-        preferredDay: 'Tue',
-        deadlineDay: 'Tue',
-        assignedDay: 'Tue',
-        startMin: 16 * 60,
-        duration: 60,
-        origDuration: 60,
-        priority: 'essential',
-        isFixed: true,
-        completed: false,
-        color: 'blue'
-      },
-      {
-        id: 'wed_plan',
-        title: 'Weekly review',
-        icon: '🌿',
-        preferredDay: 'Wed',
-        deadlineDay: 'Thu',
-        assignedDay: 'Wed',
-        startMin: 10 * 60 + 30,
-        duration: 60,
-        origDuration: 60,
-        priority: 'high',
-        isFixed: false,
-        completed: false,
-        color: 'purple'
-      }
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
     ];
 
-    const DEFAULT_STATE = {
-      hasSavedData: false,
-      selectedDay: 'Mon',
-      energy: 65,
-      manualBonusSlots: 0,
-      currentTimeMin: 8 * 60 + 15, // Starts at 08:15
-      oversleepClicks: 0,
-      water: 4,
-      waterUnit: 'glasses',
-      mood: 'Good',
-      sleepHours: 9,
-      musicPlaying: true,
-      tasks: JSON.parse(JSON.stringify(INITIAL_TASKS))
-    };
+    function getLaptopDayCode(dateObj = new Date()) {
+      return JS_DAY_TO_CODE[dateObj.getDay()] || 'Mon';
+    }
+
+    function getLaptopMinutes(dateObj = new Date()) {
+      const mins = dateObj.getHours() * 60 + dateObj.getMinutes();
+      return Math.max(8 * 60, Math.min(22 * 60 + 55, mins));
+    }
+
+    function updateLiveHeaderClock() {
+      const now = new Date();
+      const dayCode = getLaptopDayCode(now);
+      const dayName = DAY_FULL_NAMES[dayCode];
+      const dayNum = now.getDate();
+      const monthName = MONTH_NAMES[now.getMonth()];
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+
+      const dateEl = document.getElementById('liveDateDisplay');
+      const clockEl = document.getElementById('liveClockDisplay');
+      if (dateEl) dateEl.textContent = `${dayName}, ${dayNum} ${monthName}`;
+      if (clockEl) clockEl.textContent = `• ${hh}:${mm}`;
+    }
+
+    function buildInitialTasks() {
+      const todayCode = getLaptopDayCode();
+      const todayIdx = WEEK_DAYS.indexOf(todayCode);
+      const dayPlus = offset => WEEK_DAYS[(todayIdx + offset) % 7];
+
+      return [
+        {
+          id: 'gym',
+          title: 'Gym',
+          icon: '🏃‍♀️',
+          preferredDay: todayCode,
+          deadlineDay: dayPlus(2),
+          assignedDay: todayCode,
+          startMin: 8 * 60 + 30,
+          duration: 60,
+          origDuration: 60,
+          priority: 'high',
+          isFixed: false,
+          completed: false,
+          color: 'blue'
+        },
+        {
+          id: 'study',
+          title: 'Study session',
+          icon: '📚',
+          preferredDay: todayCode,
+          deadlineDay: dayPlus(1),
+          assignedDay: todayCode,
+          startMin: 10 * 60,
+          duration: 90,
+          origDuration: 90,
+          priority: 'essential',
+          isFixed: false,
+          completed: false,
+          color: 'purple'
+        },
+        {
+          id: 'laundry',
+          title: 'Laundry',
+          icon: '🧺',
+          preferredDay: todayCode,
+          deadlineDay: dayPlus(3),
+          assignedDay: todayCode,
+          startMin: 11 * 60 + 45,
+          duration: 30,
+          origDuration: 30,
+          priority: 'normal',
+          isFixed: false,
+          completed: false,
+          color: 'teal'
+        },
+        {
+          id: 'lunch',
+          title: 'Lunch with Maya',
+          icon: '🥗',
+          preferredDay: todayCode,
+          deadlineDay: todayCode,
+          assignedDay: todayCode,
+          startMin: 13 * 60,
+          duration: 60,
+          origDuration: 60,
+          priority: 'essential',
+          isFixed: true,
+          completed: false,
+          color: 'peach'
+        },
+        {
+          id: 'essay',
+          title: 'Essay',
+          icon: '✍️',
+          preferredDay: todayCode,
+          deadlineDay: dayPlus(2),
+          assignedDay: todayCode,
+          startMin: 14 * 60 + 30,
+          duration: 90,
+          origDuration: 90,
+          priority: 'essential',
+          isFixed: false,
+          completed: false,
+          color: 'amber'
+        },
+        {
+          id: 'clean',
+          title: 'Clean my room',
+          icon: '🧹',
+          preferredDay: todayCode,
+          deadlineDay: dayPlus(4),
+          assignedDay: todayCode,
+          startMin: 16 * 60 + 30,
+          duration: 45,
+          origDuration: 45,
+          priority: 'high',
+          isFixed: false,
+          completed: false,
+          color: 'rose'
+        },
+        {
+          id: 'reading',
+          title: 'Reading',
+          icon: '📖',
+          preferredDay: todayCode,
+          deadlineDay: dayPlus(5),
+          assignedDay: todayCode,
+          startMin: 18 * 60,
+          duration: 45,
+          origDuration: 45,
+          priority: 'normal',
+          isFixed: false,
+          completed: false,
+          color: 'pink'
+        },
+        {
+          id: 'movie',
+          title: 'Movie night',
+          icon: '🎬',
+          preferredDay: todayCode,
+          deadlineDay: todayCode,
+          assignedDay: todayCode,
+          startMin: 20 * 60,
+          duration: 90,
+          origDuration: 90,
+          priority: 'normal',
+          isFixed: true,
+          completed: false,
+          color: 'berry'
+        },
+        {
+          id: 'tue_dentist',
+          title: 'Dentist',
+          icon: '🦷',
+          preferredDay: dayPlus(1),
+          deadlineDay: dayPlus(1),
+          assignedDay: dayPlus(1),
+          startMin: 16 * 60,
+          duration: 60,
+          origDuration: 60,
+          priority: 'essential',
+          isFixed: true,
+          completed: false,
+          color: 'blue'
+        },
+        {
+          id: 'wed_plan',
+          title: 'Weekly review',
+          icon: '🌿',
+          preferredDay: dayPlus(2),
+          deadlineDay: dayPlus(3),
+          assignedDay: dayPlus(2),
+          startMin: 10 * 60 + 30,
+          duration: 60,
+          origDuration: 60,
+          priority: 'high',
+          isFixed: false,
+          completed: false,
+          color: 'purple'
+        }
+      ];
+    }
+
+    function getDefaultState() {
+      const todayCode = getLaptopDayCode();
+      return {
+        hasSavedData: false,
+        selectedDay: todayCode,
+        energy: 65,
+        manualBonusSlots: 0,
+        currentTimeMin: getLaptopMinutes(),
+        manualTimeOverride: false,
+        oversleepClicks: 0,
+        water: 4,
+        waterUnit: 'glasses',
+        mood: 'Good',
+        sleepHours: 9,
+        musicPlaying: true,
+        tasks: buildInitialTasks()
+      };
+    }
 
     let state = loadState();
 
     function loadState() {
+      const freshDefault = getDefaultState();
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
@@ -833,11 +875,29 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.tasks)) {
-            return { ...DEFAULT_STATE, ...parsed, hasSavedData: true };
+            const loaded = { ...freshDefault, ...parsed, hasSavedData: true };
+            // Always sync selected day & live clock to laptop on startup unless manually overridden
+            loaded.selectedDay = getLaptopDayCode();
+            if (!loaded.manualTimeOverride) {
+              loaded.currentTimeMin = getLaptopMinutes();
+            }
+            return loaded;
           }
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return freshDefault;
+    }
+
+    function syncWithSystemClock(jumpToToday = false) {
+      const now = new Date();
+      updateLiveHeaderClock();
+      state.manualTimeOverride = false;
+      state.currentTimeMin = getLaptopMinutes(now);
+      if (jumpToToday) {
+        state.selectedDay = getLaptopDayCode(now);
+      }
+      saveState();
+      renderAll();
     }
 
     function saveState() {
@@ -861,7 +921,7 @@
     });
 
     function resetDemoData() {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state = getDefaultState();
       saveState();
       reorganizeSchedule();
     }
@@ -886,7 +946,7 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && Array.isArray(imported.tasks)) {
-            state = { ...DEFAULT_STATE, ...imported, hasSavedData: true };
+            state = { ...getDefaultState(), ...imported, hasSavedData: true };
             saveState();
             renderAll();
           }
@@ -929,13 +989,14 @@
 
     function getPartitionedTasks() {
       const info = getEnergyLimit(state.energy);
-      const sel = state.selectedDay || 'Mon';
+      const todayCode = getLaptopDayCode();
+      const sel = state.selectedDay || todayCode;
       const activeTasks = state.tasks
-        .filter(t => (t.assignedDay || 'Mon') === sel)
+        .filter(t => (t.assignedDay || todayCode) === sel)
         .sort((a, b) => a.startMin - b.startMin);
 
       const shiftedTasks = state.tasks
-        .filter(t => (t.assignedDay || 'Mon') !== (t.preferredDay || 'Mon'))
+        .filter(t => (t.assignedDay || todayCode) !== (t.preferredDay || todayCode))
         .sort((a, b) => dayIdx(a.assignedDay) - dayIdx(b.assignedDay) || a.startMin - b.startMin);
 
       return { activeTasks, shiftedTasks, info };
@@ -984,6 +1045,7 @@
       const rawMin = TL_START + (relX / rect.width) * TL_SPAN;
       const snapped = Math.max(8 * 60, Math.min(22 * 60 + 30, Math.round(rawMin / 5) * 5));
       if (snapped !== state.currentTimeMin) {
+        state.manualTimeOverride = true;
         state.currentTimeMin = snapped;
         reorganizeSchedule();
       }
@@ -999,11 +1061,13 @@
     }
 
     function shiftTimeBy(deltaMin) {
+      state.manualTimeOverride = true;
       state.currentTimeMin = Math.max(8 * 60, Math.min(22 * 60 + 30, state.currentTimeMin + deltaMin));
       reorganizeSchedule();
     }
 
     function triggerOverslept() {
+      state.manualTimeOverride = true;
       const stages = [
         10 * 60 + 15, // 10:15
         12 * 60 + 40, // 12:40
@@ -1022,11 +1086,12 @@
     function reorganizeSchedule() {
       const now = state.currentTimeMin;
       const info = getEnergyLimit(state.energy);
+      const todayCode = getLaptopDayCode();
 
       // Reset durations and assign each task back to its preferred start day
       state.tasks.forEach(t => {
         t.duration = t.origDuration || t.duration;
-        if (!t.preferredDay) t.preferredDay = t.dueDay || 'Mon';
+        if (!t.preferredDay) t.preferredDay = t.dueDay || todayCode;
         if (!t.deadlineDay) t.deadlineDay = t.dueDay || 'Sun';
         if (dayIdx(t.preferredDay) > dayIdx(t.deadlineDay)) {
           t.preferredDay = t.deadlineDay;
@@ -1061,15 +1126,15 @@
         overflowToday.forEach(task => {
           const nextIdx = Math.min(dayIdx(task.deadlineDay), dIdx + 1);
           task.assignedDay = WEEK_DAYS[nextIdx];
-          if (day === 'Mon') shiftedDaysList.push(`${task.title} → ${task.assignedDay}`);
+          if (day === todayCode) shiftedDaysList.push(`${task.title} → ${task.assignedDay}`);
         });
 
         const fixedEvents = keptToday.filter(t => t.isFixed).sort((a, b) => a.startMin - b.startMin);
         const flexTasks = keptToday.filter(t => !t.isFixed && !t.completed).sort((a, b) => a.startMin - b.startMin);
 
-        const isMon = day === 'Mon';
-        const shrinkFactor = isMon ? (now >= 15 * 60 + 30 ? 0.6 : (now >= 12 * 60 + 30 ? 0.8 : 1)) : 1;
-        let cursor = isMon ? now + 15 : 9 * 60;
+        const isToday = day === todayCode;
+        const shrinkFactor = isToday ? (now >= 15 * 60 + 30 ? 0.6 : (now >= 12 * 60 + 30 ? 0.8 : 1)) : 1;
+        let cursor = isToday ? now + 15 : 9 * 60;
 
         for (const task of flexTasks) {
           if (shrinkFactor < 1 && task.origDuration >= 45) {
@@ -1084,7 +1149,7 @@
             const conflict = fixedEvents.find(f => !(tryEnd + 5 <= f.startMin || tryStart >= f.startMin + f.duration + 5));
 
             if (!conflict) {
-              if (isMon && task.startMin !== tryStart) movedList.push(task.title);
+              if (isToday && task.startMin !== tryStart) movedList.push(task.title);
               task.startMin = tryStart;
               cursor = tryEnd + 10;
               placed = true;
@@ -1097,23 +1162,24 @@
           if (!placed && dIdx < dayIdx(task.deadlineDay)) {
             task.assignedDay = WEEK_DAYS[dIdx + 1];
             task.startMin = 9 * 60 + 30;
-            if (isMon) shiftedDaysList.push(`${task.title} → ${task.assignedDay}`);
+            if (isToday) shiftedDaysList.push(`${task.title} → ${task.assignedDay}`);
           } else if (!placed) {
             task.startMin = Math.max(TL_START, TL_END - task.duration);
           }
         }
       }
 
-      const sel = state.selectedDay || 'Mon';
+      const sel = state.selectedDay || todayCode;
+      const isViewingToday = sel === todayCode;
       const fixedOnSel = state.tasks.filter(t => t.assignedDay === sel && t.isFixed).sort((a, b) => a.startMin - b.startMin);
-      const activeFixed = sel === 'Mon' ? fixedOnSel.filter(f => f.startMin + f.duration > now) : fixedOnSel;
-      const missedFixed = sel === 'Mon' ? fixedOnSel.filter(f => f.startMin + f.duration <= now) : [];
+      const activeFixed = isViewingToday ? fixedOnSel.filter(f => f.startMin + f.duration > now) : fixedOnSel;
+      const missedFixed = isViewingToday ? fixedOnSel.filter(f => f.startMin + f.duration <= now) : [];
 
       let parts = [];
       if (activeFixed.length > 0) {
         parts.push(`${activeFixed[0].title} is scheduled at ${fmtTime(activeFixed[0].startMin)}.`);
       }
-      if (sel === 'Mon' && movedList.length > 0) {
+      if (isViewingToday && movedList.length > 0) {
         parts.push(`${movedList.join(', ')} reorganized today.`);
       }
       if (shiftedDaysList.length > 0) {
@@ -1132,9 +1198,12 @@
     }
 
     function restoreAllTasksToday() {
-      state.selectedDay = 'Mon';
-      state.currentTimeMin = 8 * 60 + 15;
-      INITIAL_TASKS.forEach(init => {
+      const todayCode = getLaptopDayCode();
+      state.selectedDay = todayCode;
+      state.manualTimeOverride = false;
+      state.currentTimeMin = getLaptopMinutes();
+      const freshTasks = buildInitialTasks();
+      freshTasks.forEach(init => {
         const t = state.tasks.find(x => x.id === init.id);
         if (t) {
           t.startMin = init.startMin;
@@ -1144,7 +1213,7 @@
           t.assignedDay = init.preferredDay;
         }
       });
-      document.getElementById('timelineStatusCaption').textContent = 'Gym session until 09:30. Then Study session at 10:00.';
+      document.getElementById('timelineStatusCaption').textContent = 'Schedule restored and synced with your laptop time.';
       saveState();
       renderAll();
     }
@@ -1152,11 +1221,16 @@
     function renderDaySelector() {
       const bar = document.getElementById('daySelectorBar');
       if (!bar) return;
-      const sel = state.selectedDay || 'Mon';
-      document.getElementById('timelineDayHeading').textContent = `Your day • ${DAY_FULL_NAMES[sel]}`;
+      const todayCode = getLaptopDayCode();
+      const sel = state.selectedDay || todayCode;
+      const isToday = sel === todayCode;
+      document.getElementById('timelineDayHeading').textContent = isToday
+        ? `Your day • ${DAY_FULL_NAMES[sel]} (Today)`
+        : `Your day • ${DAY_FULL_NAMES[sel]}`;
+
       bar.innerHTML = WEEK_DAYS.map(d => {
         const isSel = d === sel;
-        const count = state.tasks.filter(t => (t.assignedDay || 'Mon') === d).length;
+        const count = state.tasks.filter(t => (t.assignedDay || todayCode) === d).length;
         return `
           <button
             type="button"
@@ -1173,7 +1247,9 @@
     function renderTimeline() {
       renderDaySelector();
       const { activeTasks, shiftedTasks } = getPartitionedTasks();
-      const sel = state.selectedDay || 'Mon';
+      const todayCode = getLaptopDayCode();
+      const sel = state.selectedDay || todayCode;
+      const isViewingToday = sel === todayCode;
       const now = state.currentTimeMin;
 
       // Update Greeting Based on Current Timeline Hour
@@ -1190,9 +1266,9 @@
         greetingEmoji.textContent = '🌙';
       }
 
-      // Position Pink Needle (only show live needle on Monday / Today)
+      // Position Pink Needle on Today
       const needleEl = document.getElementById('currentTimeLine');
-      if (sel === 'Mon') {
+      if (isViewingToday) {
         needleEl.classList.remove('hidden');
         const pct = Math.max(0, Math.min(100, ((now - TL_START) / TL_SPAN) * 100));
         needleEl.style.left = `${pct}%`;
@@ -1203,7 +1279,7 @@
 
       // Update Top Countdown Text
       const nextLabel = document.getElementById('nextTaskLabel');
-      if (sel === 'Mon') {
+      if (isViewingToday) {
         const next = activeTasks.find(t => !t.completed && t.startMin >= now);
         if (next) {
           const diff = next.startMin - now;
@@ -1211,7 +1287,7 @@
           const m = diff % 60;
           nextLabel.textContent = h > 0 ? `${next.title} in ${h} hr ${m} min` : `${next.title} in ${m} min`;
         } else {
-          nextLabel.textContent = 'All caught up for Monday';
+          nextLabel.textContent = `All caught up for ${DAY_FULL_NAMES[todayCode]}`;
         }
       } else {
         nextLabel.textContent = `${activeTasks.length} ${activeTasks.length === 1 ? 'activity' : 'activities'} planned`;
@@ -1255,7 +1331,7 @@
         const topPx = row * 66 + 14;
 
         const p = palette[task.color] || palette.purple;
-        const isPast = sel === 'Mon' && endC <= now && !task.completed;
+        const isPast = isViewingToday && endC <= now && !task.completed;
         const deadlineBadge = task.deadlineDay && task.deadlineDay !== sel ? ` • due ${task.deadlineDay}` : (task.deadlineDay === sel && !task.isFixed ? ' • due today!' : '');
 
         return `
@@ -1362,10 +1438,11 @@
       document.getElementById('miniEnergyCircle').style.strokeDashoffset = circ - (state.energy / 100) * circ;
 
       const { shiftedTasks } = getPartitionedTasks();
-      const sel = state.selectedDay || 'Mon';
+      const todayCode = getLaptopDayCode();
+      const sel = state.selectedDay || todayCode;
 
       document.getElementById('weekDotsGrid').innerHTML = WEEK_DAYS.map(day => {
-        const dayItems = state.tasks.filter(t => (t.assignedDay || 'Mon') === day);
+        const dayItems = state.tasks.filter(t => (t.assignedDay || todayCode) === day);
         const n = Math.min(8, Math.max(1, dayItems.length));
         const isSelected = day === sel;
         let dots = '';
@@ -1394,7 +1471,8 @@
     // =========================================================================
     function renderChecklist() {
       const { activeTasks } = getPartitionedTasks();
-      const sel = state.selectedDay || 'Mon';
+      const todayCode = getLaptopDayCode();
+      const sel = state.selectedDay || todayCode;
       const doneCount = activeTasks.filter(t => t.completed).length;
 
       document.getElementById('checklistDayTitle').textContent = `${DAY_FULL_NAMES[sel]}'s to-dos`;
@@ -1569,6 +1647,16 @@
     // =========================================================================
     // NATURAL LANGUAGE ADD & MODALS & NAVIGATION
     // =========================================================================
+    function populateModalDayOptions() {
+      const todayCode = getLaptopDayCode();
+      const mDaySelect = document.getElementById('mDay');
+      if (!mDaySelect) return;
+      mDaySelect.innerHTML = WEEK_DAYS.map(d => {
+        const label = d === todayCode ? `${d} (Today)` : `${d} (Max)`;
+        return `<option value="${d}">${label}</option>`;
+      }).join('');
+    }
+
     function openTaskModalFromBar() {
       const inputEl = document.getElementById('quickAddInput');
       const raw = inputEl ? inputEl.value.trim() : '';
@@ -1594,7 +1682,9 @@
     }
 
     function openTaskModal() {
-      document.getElementById('mDay').value = state.selectedDay || 'Mon';
+      populateModalDayOptions();
+      const todayCode = getLaptopDayCode();
+      document.getElementById('mDay').value = state.selectedDay || todayCode;
       document.getElementById('taskModal').classList.remove('hidden');
       document.getElementById('taskModal').classList.add('flex');
       setTimeout(() => document.getElementById('mTitle').focus(), 40);
@@ -1607,15 +1697,16 @@
 
     document.getElementById('modalTaskForm').addEventListener('submit', e => {
       e.preventDefault();
+      const todayCode = getLaptopDayCode();
       const title = document.getElementById('mTitle').value.trim();
       if (!title) return;
-      const deadlineDay = document.getElementById('mDay').value || 'Mon';
+      const deadlineDay = document.getElementById('mDay').value || todayCode;
       const [hh, mm] = document.getElementById('mStart').value.split(':').map(Number);
       const duration = Number(document.getElementById('mDuration').value);
       const priority = document.getElementById('mPriority').value;
       const isFixed = document.getElementById('mFixed').value === 'true';
 
-      const sel = state.selectedDay || 'Mon';
+      const sel = state.selectedDay || todayCode;
       const preferredDay = isFixed
         ? deadlineDay
         : (dayIdx(sel) <= dayIdx(deadlineDay) ? sel : deadlineDay);
@@ -1689,9 +1780,10 @@
     }
 
     // =========================================================================
-    // INITIALIZATION
+    // INITIALIZATION & LIVE LAPTOP CLOCK SYNC
     // =========================================================================
     function renderAll() {
+      updateLiveHeaderClock();
       renderTimeline();
       renderEnergyUI();
       renderChecklist();
@@ -1713,6 +1805,7 @@
     window.closeTaskModal = closeTaskModal;
     window.toggleMusic = toggleMusic;
     window.shiftTimeBy = shiftTimeBy;
+    window.syncWithSystemClock = syncWithSystemClock;
     window.triggerOverslept = triggerOverslept;
     window.fitInTodos = fitInTodos;
     window.startDragTimeNeedle = startDragTimeNeedle;
@@ -1752,11 +1845,24 @@
     })();
 
     initTimelineAxis();
+    updateLiveHeaderClock();
     if (state.hasSavedData) {
       renderAll();
     } else {
       reorganizeSchedule();
     }
+
+    // Keep date & timeline needle automatically synced with laptop clock every 15 seconds
+    setInterval(() => {
+      updateLiveHeaderClock();
+      if (!state.manualTimeOverride && !draggingNeedle) {
+        const liveMin = getLaptopMinutes();
+        if (liveMin !== state.currentTimeMin) {
+          state.currentTimeMin = liveMin;
+          renderTimeline();
+        }
+      }
+    }, 15000);
   </script>
 </body>
 </html>
